@@ -1,5 +1,10 @@
 {
   "dependencies": {
+    "com.unity.netcode.gameobjects": "2.7.0",
+    "com.unity.transport": "2.5.1",
+    "com.unity.services.core": "1.13.0",
+    "com.unity.services.authentication": "3.4.0",
+    "com.unity.services.relay": "1.2.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
