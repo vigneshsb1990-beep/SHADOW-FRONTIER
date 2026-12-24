@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -6,9 +7,12 @@ public class EnemyHealth : MonoBehaviour
     [Header("Health")]
     [SerializeField] private float maxHealth = 100f;
 
-    [Header("Death")]
+    [Header("Animation")]
     [SerializeField] private Animator animator;
+    [SerializeField] private string hitTrigger = "Hit";
     [SerializeField] private string deathTrigger = "Die";
+
+    [Header("Death")]
     [SerializeField] private float destroyDelay = 3f;
 
     private Renderer[] hitRenderers;
@@ -50,15 +54,20 @@ public class EnemyHealth : MonoBehaviour
             return;
 
         float actualDamage = Mathf.Min(damage, currentHealth);
-        currentHealth = Mathf.Max(0f, currentHealth - damage);
+        currentHealth = Mathf.Max(0f, currentHealth - actualDamage);
 
         ShowDamagePopup(actualDamage);
         TriggerHitFlash();
 
         if (currentHealth <= 0f)
+        {
             Die();
-    }
+            return;
+        }
 
+        if (animator != null && !string.IsNullOrEmpty(hitTrigger))
+            animator.SetTrigger(hitTrigger);
+    }
 
     private void TriggerHitFlash()
     {
@@ -128,3 +137,4 @@ public class EnemyHealth : MonoBehaviour
         Destroy(gameObject, destroyDelay);
     }
 }
+
