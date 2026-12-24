@@ -129,7 +129,7 @@ public class ShadowFrontierSceneGenerator
         player.name = "Player";
         player.transform.position = new Vector3(0, 1, 0);
 
-        DestroyImmediate(player.GetComponent<CapsuleCollider>());
+        UnityEngine.Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMotor>();
         player.AddComponent<PlayerHealth>();
@@ -214,7 +214,7 @@ public class ShadowFrontierSceneGenerator
             enemy.GetComponent<Renderer>().material.color =
                 Color.Lerp(worldColor, Color.red, 0.65f);
 
-            DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
+            UnityEngine.Object.DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
             enemy.AddComponent<CharacterController>();
             EnemyHealth enemyHealth = enemy.AddComponent<EnemyHealth>();
 
