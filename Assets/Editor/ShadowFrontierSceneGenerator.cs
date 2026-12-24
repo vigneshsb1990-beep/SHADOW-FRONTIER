@@ -161,7 +161,7 @@ public class ShadowFrontierSceneGenerator
                 Color.Lerp(groundColor, Color.gray, 0.5f);
         }
 
-        CreateTrainingEnemies(sceneName, groundColor);
+        CreateTrainingEnemies(sceneName, groundColor, player);
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -193,7 +193,8 @@ public class ShadowFrontierSceneGenerator
 
     private static void CreateTrainingEnemies(
         string sceneName,
-        Color worldColor)
+        Color worldColor,
+        GameObject player)
     {
         Vector3[] positions =
         {
@@ -229,6 +230,7 @@ public class ShadowFrontierSceneGenerator
     {
         Canvas canvas = CreateCanvas();
 
+        CreateCombatHUD(canvas.transform, player.GetComponent<PlayerHealth>());
         CreateCameraLookArea(canvas.transform, cameraController);
         CreateVirtualJoystick(canvas.transform, player);
 
@@ -258,6 +260,78 @@ public class ShadowFrontierSceneGenerator
             MobileActionButton.ActionType.Attack,
             combat
         );
+    }
+
+
+    private static void CreateCombatHUD(Transform parent, PlayerHealth playerHealth)
+    {
+        GameObject background = new GameObject(
+            "Player Health Background", typeof(RectTransform), typeof(Image));
+        background.transform.SetParent(parent, false);
+
+        RectTransform bar = background.GetComponent<RectTransform>();
+        bar.anchorMin = new Vector2(0, 1);
+        bar.anchorMax = new Vector2(0, 1);
+        bar.pivot = new Vector2(0, 1);
+        bar.anchoredPosition = new Vector2(35, -35);
+        bar.sizeDelta = new Vector2(400, 38);
+
+        Image bg = background.GetComponent<Image>();
+        bg.color = new Color(0.08f, 0.08f, 0.08f, 0.85f);
+        bg.raycastTarget = false;
+
+        GameObject fillObject = new GameObject(
+            "Health Fill", typeof(RectTransform), typeof(Image));
+        fillObject.transform.SetParent(background.transform, false);
+
+        RectTransform fillRect = fillObject.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = new Vector2(4, 4);
+        fillRect.offsetMax = new Vector2(-4, -4);
+
+        Image fill = fillObject.GetComponent<Image>();
+        fill.color = new Color(0.1f, 0.85f, 0.2f, 1f);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fill.fillAmount = 1f;
+        fill.raycastTarget = false;
+
+        GameObject defeat = new GameObject(
+            "Player Defeated Panel", typeof(RectTransform), typeof(Image));
+        defeat.transform.SetParent(parent, false);
+
+        RectTransform defeatRect = defeat.GetComponent<RectTransform>();
+        defeatRect.anchorMin = new Vector2(0.5f, 0.5f);
+        defeatRect.anchorMax = new Vector2(0.5f, 0.5f);
+        defeatRect.sizeDelta = new Vector2(520, 180);
+        defeatRect.anchoredPosition = Vector2.zero;
+
+        Image defeatImage = defeat.GetComponent<Image>();
+        defeatImage.color = new Color(0.35f, 0.02f, 0.02f, 0.95f);
+        defeatImage.raycastTarget = false;
+
+        GameObject messageObject = new GameObject(
+            "Defeat Message", typeof(RectTransform), typeof(Text));
+        messageObject.transform.SetParent(defeat.transform, false);
+
+        RectTransform messageRect = messageObject.GetComponent<RectTransform>();
+        messageRect.anchorMin = Vector2.zero;
+        messageRect.anchorMax = Vector2.one;
+        messageRect.offsetMin = Vector2.zero;
+        messageRect.offsetMax = Vector2.zero;
+
+        Text message = messageObject.GetComponent<Text>();
+        message.text = "PLAYER DEFEATED";
+        message.alignment = TextAnchor.MiddleCenter;
+        message.color = Color.white;
+        message.fontSize = 38;
+        message.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        message.raycastTarget = false;
+
+        CombatHUD hud = parent.gameObject.AddComponent<CombatHUD>();
+        hud.Setup(playerHealth, fill, defeat);
     }
 
     private static void CreateCameraLookArea(
