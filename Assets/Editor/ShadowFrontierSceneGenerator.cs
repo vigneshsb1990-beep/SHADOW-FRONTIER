@@ -15,7 +15,8 @@ public class ShadowFrontierSceneGenerator
     [MenuItem("Shadow Frontier/Generate All Game Scenes")]
     public static void GenerateAllScenes()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        if (!Application.isBatchMode &&
+            !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
         Directory.CreateDirectory(Root);
