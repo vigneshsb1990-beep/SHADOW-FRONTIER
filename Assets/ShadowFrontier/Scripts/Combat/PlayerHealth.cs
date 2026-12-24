@@ -36,6 +36,11 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         isDead = true;
+
+        PlayerMotor motor = GetComponent<PlayerMotor>();
+        if (motor != null)
+            motor.SetMovementEnabled(false);
+
         Debug.Log("PLAYER DEFEATED");
     }
 

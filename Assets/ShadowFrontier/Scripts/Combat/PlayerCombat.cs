@@ -20,6 +20,11 @@ public class PlayerCombat : MonoBehaviour
 
     public void Attack()
     {
+        PlayerHealth playerHealth = GetComponent<PlayerHealth>();
+
+        if (playerHealth != null && playerHealth.IsDead)
+            return;
+
         if (Time.time < nextAttackTime)
             return;
 

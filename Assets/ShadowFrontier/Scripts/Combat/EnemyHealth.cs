@@ -30,10 +30,37 @@ public class EnemyHealth : MonoBehaviour
         if (isDead || damage <= 0f)
             return;
 
+        float actualDamage = Mathf.Min(damage, currentHealth);
         currentHealth = Mathf.Max(0f, currentHealth - damage);
+
+        ShowDamagePopup(actualDamage);
 
         if (currentHealth <= 0f)
             Die();
+    }
+
+
+    private void ShowDamagePopup(float damage)
+    {
+        GameObject popupObject = new GameObject(
+            "Damage Popup",
+            typeof(RectTransform),
+            typeof(Canvas));
+
+        popupObject.transform.position =
+            transform.position + Vector3.up * 1.8f;
+
+        popupObject.transform.localScale = Vector3.one * 0.01f;
+
+        Canvas canvas = popupObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.sortingOrder = 10;
+
+        RectTransform rect = popupObject.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(180, 60);
+
+        DamagePopup popup = popupObject.AddComponent<DamagePopup>();
+        popup.Setup(damage);
     }
 
     private void Die()

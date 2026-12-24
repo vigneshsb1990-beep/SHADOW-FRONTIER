@@ -20,6 +20,7 @@ public class PlayerMotor : MonoBehaviour
     private float verticalVelocity;
     private bool sprinting;
     private bool jumpRequested;
+    private bool movementEnabled = true;
 
     private void Awake()
     {
@@ -27,6 +28,19 @@ public class PlayerMotor : MonoBehaviour
 
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
+    }
+
+    public void SetMovementEnabled(bool enabled)
+    {
+        movementEnabled = enabled;
+
+        if (!enabled)
+        {
+            joystickInput = Vector2.zero;
+            sprinting = false;
+            jumpRequested = false;
+            verticalVelocity = 0f;
+        }
     }
 
     public void SetMoveInput(Vector2 input)
@@ -46,6 +60,9 @@ public class PlayerMotor : MonoBehaviour
 
     private void Update()
     {
+        if (!movementEnabled)
+            return;
+
         Vector2 input = joystickInput;
 
 #if ENABLE_LEGACY_INPUT_MANAGER
