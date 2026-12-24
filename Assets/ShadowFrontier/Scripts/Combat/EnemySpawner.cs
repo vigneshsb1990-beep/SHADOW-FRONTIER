@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -49,39 +48,40 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
-        if (autoSpawn)
+        if (autoSpawn && !player.IsDead)
             spawnRoutine = StartCoroutine(SpawnLoop());
     }
 
     private IEnumerator SpawnLoop()
     {
-        yield return new WaitForSeconds(
-            Mathf.Max(0f, initialSpawnDelay)
-        );
+        yield return new WaitForSeconds(Mathf.Max(0f, initialSpawnDelay));
 
         while (autoSpawn)
         {
+            if (player == null || player.IsDead)
+                break;
+
             CleanupEnemyList();
 
-            if (activeEnemies.Count < maxAliveEnemies)
+            int safeMaximum = Mathf.Max(1, maxAliveEnemies);
+            if (activeEnemies.Count < safeMaximum)
                 SpawnEnemy();
 
-            yield return new WaitForSeconds(
-                Mathf.Max(0.1f, spawnInterval)
-            );
+            yield return new WaitForSeconds(Mathf.Max(0.1f, spawnInterval));
         }
 
+        autoSpawn = false;
         spawnRoutine = null;
     }
 
     public void SpawnEnemy()
     {
-        if (enemyPrefab == null || player == null)
+        if (enemyPrefab == null || player == null || player.IsDead)
             return;
 
         CleanupEnemyList();
 
-        if (activeEnemies.Count >= maxAliveEnemies)
+        if (activeEnemies.Count >= Mathf.Max(1, maxAliveEnemies))
             return;
 
         Transform spawnPoint = GetSpawnPoint();
@@ -97,7 +97,7 @@ public class EnemySpawner : MonoBehaviour
         if (enemyAI != null)
             enemyAI.Setup(player);
         else
-            Debug.LogWarning("Spawned enemy has no EnemyAI component.");
+            Debug.LogWarning("Spawned enemy has no EnemyAI component.", enemy);
 
         activeEnemies.Add(enemy);
     }
@@ -106,10 +106,15 @@ public class EnemySpawner : MonoBehaviour
     {
         if (spawnPoints != null && spawnPoints.Length > 0)
         {
-            int index = Random.Range(0, spawnPoints.Length);
+            int startIndex = Random.Range(0, spawnPoints.Length);
 
-            if (spawnPoints[index] != null)
-                return spawnPoints[index];
+            for (int offset = 0; offset < spawnPoints.Length; offset++)
+            {
+                int index = (startIndex + offset) % spawnPoints.Length;
+
+                if (spawnPoints[index] != null)
+                    return spawnPoints[index];
+            }
         }
 
         return transform;
@@ -133,7 +138,8 @@ public class EnemySpawner : MonoBehaviour
 
     public void StartSpawning()
     {
-        if (spawnRoutine != null || enemyPrefab == null || player == null)
+        if (spawnRoutine != null || enemyPrefab == null ||
+            player == null || player.IsDead)
             return;
 
         autoSpawn = true;
