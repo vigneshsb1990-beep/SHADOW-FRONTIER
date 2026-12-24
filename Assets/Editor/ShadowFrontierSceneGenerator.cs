@@ -62,6 +62,7 @@ public class ShadowFrontierSceneGenerator
 
         var controller = new GameObject("Main Menu Controller")
             .AddComponent<MainMenuController>();
+        new GameObject("Online Network Bootstrap").AddComponent<OnlineNetworkBootstrap>();
 
         Canvas canvas = CreateCanvas();
 
@@ -71,13 +72,69 @@ public class ShadowFrontierSceneGenerator
         CreateButton(canvas.transform, "OFFLINE PLAY",
             new Vector2(0, 65), controller.PlayOffline);
 
-        CreateButton(canvas.transform, "ONLINE - COMING SOON",
+        CreateButton(canvas.transform, "HOST ONLINE",
             new Vector2(0, -15), controller.PlayOnline);
 
+        InputField joinCode = CreateInputField(canvas.transform,
+            new Vector2(0, -80), "ENTER HOST JOIN CODE");
+        controller.joinCodeInput = joinCode;
+
+        CreateButton(canvas.transform, "JOIN ONLINE",
+            new Vector2(0, -145), controller.JoinOnline);
+
+        Text status = CreateText(canvas.transform, "ONLINE STATUS",
+            new Vector2(0, -205), 18);
+        controller.onlineStatus = status;
+
         CreateButton(canvas.transform, "QUIT",
-            new Vector2(0, -95), controller.QuitGame);
+            new Vector2(0, -270), controller.QuitGame);
 
         SaveScene("MainMenu");
+    }
+
+
+    private static InputField CreateInputField(Transform parent, Vector2 position, string placeholderText)
+    {
+        GameObject root = new GameObject("Join Code Input", typeof(RectTransform), typeof(Image), typeof(InputField));
+        root.transform.SetParent(parent, false);
+        RectTransform rect = root.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(360, 48);
+        rect.anchoredPosition = position;
+        root.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.15f, 0.95f);
+
+        Text text = CreateText(root.transform, "Input Text", Vector2.zero, 22);
+        RectTransform textRect = text.rectTransform;
+        textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(12, 4); textRect.offsetMax = new Vector2(-12, -4);
+        text.alignment = TextAnchor.MiddleLeft;
+        Text placeholder = CreateText(root.transform, "Placeholder", Vector2.zero, 20);
+        placeholder.text = placeholderText;
+        placeholder.color = new Color(0.7f, 0.7f, 0.7f, 0.7f);
+        placeholder.alignment = TextAnchor.MiddleLeft;
+        placeholder.rectTransform.anchorMin = Vector2.zero;
+        placeholder.rectTransform.anchorMax = Vector2.one;
+        placeholder.rectTransform.offsetMin = new Vector2(12, 4);
+        placeholder.rectTransform.offsetMax = new Vector2(-12, -4);
+        InputField input = root.GetComponent<InputField>();
+        input.textComponent = text; input.placeholder = placeholder;
+        input.characterLimit = 8; input.contentType = InputField.ContentType.Alphanumeric;
+        return input;
+    }
+
+    private static Text CreateText(Transform parent, string objectName, Vector2 position, int fontSize)
+    {
+        GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        Text text = go.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = fontSize;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.text = objectName;
+        RectTransform rect = text.rectTransform;
+        rect.sizeDelta = new Vector2(500, 40);
+        rect.anchoredPosition = position;
+        return text;
     }
 
     private static void CreateWorldSelect()
