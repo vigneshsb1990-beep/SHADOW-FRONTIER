@@ -4,6 +4,8 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Unity.Netcode;
 using System.Linq;
+using Unity.Netcode;
+using System.Linq;
 
 public static class ShadowFrontierHeroImporter
 {
@@ -56,6 +58,16 @@ public static class ShadowFrontierHeroImporter
 
             string prefabPath = Prefabs + "/" + heroName + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+
+            if (heroName == "Shadow_Warrior")
+            {
+                if (instance.GetComponent<NetworkObject>() == null)
+                    instance.AddComponent<NetworkObject>();
+                if (instance.GetComponent<OnlinePlayerAvatar>() == null)
+                    instance.AddComponent<OnlinePlayerAvatar>();
+                EnsureFolder("Assets/Resources");
+                PrefabUtility.SaveAsPrefabAsset(instance, "Assets/Resources/OnlinePlayer.prefab");
+            }
 
             if (heroName == "Shadow_Warrior")
             {
