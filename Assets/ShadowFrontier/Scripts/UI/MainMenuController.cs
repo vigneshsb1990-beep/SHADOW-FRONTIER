@@ -5,8 +5,8 @@ using UnityEngine.UI;
 public class MainMenuController : MonoBehaviour
 {
     [SerializeField] private string worldSelectScene = "WorldSelect";
-    [SerializeField] private InputField joinCodeInput;
-    [SerializeField] private Text onlineStatus;
+    public InputField joinCodeInput;
+    public Text onlineStatus;
 
     public void PlayOffline()
     {
