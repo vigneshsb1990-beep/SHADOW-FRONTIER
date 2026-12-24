@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -19,6 +20,7 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
+    [SerializeField] private string speedParameter = "Speed";
     [SerializeField] private string attackTrigger = "Attack";
 
     private CharacterController controller;
@@ -41,7 +43,10 @@ public class EnemyAI : MonoBehaviour
     private void Update()
     {
         if (player == null || player.IsDead)
+        {
+            SetMovementAnimation(0f);
             return;
+        }
 
         Vector3 offset = player.transform.position - transform.position;
         offset.y = 0f;
@@ -50,6 +55,7 @@ public class EnemyAI : MonoBehaviour
 
         if (distance > detectionRange)
         {
+            SetMovementAnimation(0f);
             ApplyGravity(Vector3.zero);
             return;
         }
@@ -58,8 +64,7 @@ public class EnemyAI : MonoBehaviour
 
         if (direction.sqrMagnitude > 0.001f)
         {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(direction);
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
 
             transform.rotation = Quaternion.Slerp(
                 transform.rotation,
@@ -70,13 +75,21 @@ public class EnemyAI : MonoBehaviour
 
         if (distance > attackRange)
         {
+            SetMovementAnimation(moveSpeed);
             ApplyGravity(direction * moveSpeed);
         }
         else
         {
+            SetMovementAnimation(0f);
             ApplyGravity(Vector3.zero);
             AttackPlayer();
         }
+    }
+
+    private void SetMovementAnimation(float speed)
+    {
+        if (animator != null && !string.IsNullOrEmpty(speedParameter))
+            animator.SetFloat(speedParameter, speed);
     }
 
     private void ApplyGravity(Vector3 horizontalVelocity)
@@ -105,3 +118,4 @@ public class EnemyAI : MonoBehaviour
         player.TakeDamage(attackDamage);
     }
 }
+
