@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerCombat : MonoBehaviour
@@ -17,53 +18,80 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private LayerMask enemyLayers = ~0;
 
     private float nextAttackTime;
+    private PlayerHealth playerHealth;
+    private readonly HashSet<EnemyHealth> damagedEnemies =
+        new HashSet<EnemyHealth>();
+
+    private void Awake()
+    {
+        playerHealth = GetComponent<PlayerHealth>();
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+    }
 
     public void Attack()
     {
-        PlayerHealth playerHealth = GetComponent<PlayerHealth>();
-
         if (playerHealth != null && playerHealth.IsDead)
             return;
 
         if (Time.time < nextAttackTime)
             return;
 
-        nextAttackTime = Time.time + attackCooldown;
+        nextAttackTime = Time.time + Mathf.Max(0.05f, attackCooldown);
 
         if (animator != null && !string.IsNullOrEmpty(attackTrigger))
             animator.SetTrigger(attackTrigger);
+
+        float safeRange = Mathf.Max(0f, attackRange);
+        float safeRadius = Mathf.Max(0.01f, attackRadius);
 
         Vector3 origin = attackPoint != null
             ? attackPoint.position
             : transform.position + Vector3.up;
 
-        Vector3 direction = transform.forward;
+        Vector3 center = origin + transform.forward * (safeRange * 0.5f);
 
         Collider[] targets = Physics.OverlapSphere(
-            origin + direction * attackRange * 0.5f,
-            attackRadius,
-            enemyLayers
+            center,
+            safeRadius,
+            enemyLayers,
+            QueryTriggerInteraction.Ignore
         );
+
+        damagedEnemies.Clear();
 
         foreach (Collider target in targets)
         {
+            if (target == null)
+                continue;
+
             EnemyHealth enemy = target.GetComponentInParent<EnemyHealth>();
 
-            if (enemy != null)
-                enemy.TakeDamage(attackDamage);
+            if (enemy == null || enemy.IsDead)
+                continue;
+
+            if (enemy.transform == transform || enemy.transform.IsChildOf(transform))
+                continue;
+
+            if (damagedEnemies.Add(enemy))
+                enemy.TakeDamage(Mathf.Max(0f, attackDamage));
         }
     }
 
     private void OnDrawGizmosSelected()
     {
+        float safeRange = Mathf.Max(0f, attackRange);
+        float safeRadius = Mathf.Max(0.01f, attackRadius);
+
         Vector3 origin = attackPoint != null
             ? attackPoint.position
             : transform.position + Vector3.up;
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(
-            origin + transform.forward * attackRange * 0.5f,
-            attackRadius
+            origin + transform.forward * (safeRange * 0.5f),
+            safeRadius
         );
     }
 }
