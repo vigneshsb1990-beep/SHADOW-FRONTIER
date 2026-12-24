@@ -8,14 +8,22 @@ public class OnlineNetworkBootstrap : MonoBehaviour
     {
         if (NetworkManager.Singleton != null) return;
         GameObject root = new GameObject("NetworkManager");
+        DontDestroyOnLoad(root);
         var manager = root.AddComponent<NetworkManager>();
-        root.AddComponent<UnityTransport>();
-        manager.NetworkConfig = new NetworkConfig
+        var transport = root.AddComponent<UnityTransport>();
+        var config = new NetworkConfig
         {
-            NetworkTransport = root.GetComponent<UnityTransport>(),
+            NetworkTransport = transport,
             EnableSceneManagement = true,
             TickRate = 30
         };
-        Debug.LogWarning("NetworkManager created, but a registered NetworkObject player prefab is still required before sessions can spawn players.");
+        GameObject playerPrefab = Resources.Load<GameObject>("OnlinePlayer");
+        if (playerPrefab == null)
+            Debug.LogError("Online player prefab missing. Run Shadow Frontier > Import Cinematic Hero GLBs after placing the Shadow_Warrior GLB in Characters/Source.");
+        else
+            config.PlayerPrefab = playerPrefab;
+        manager.NetworkConfig = config;
+        if (FindObjectOfType<OnlineSessionManager>() == null)
+            new GameObject("Online Session Manager").AddComponent<OnlineSessionManager>();
     }
 }
