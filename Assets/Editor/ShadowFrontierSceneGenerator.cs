@@ -131,6 +131,7 @@ public class ShadowFrontierSceneGenerator
 
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerMotor>();
+        PlayerCombat combat = player.AddComponent<PlayerCombat>();
 
         // Basic environment objects
         for (int i = 0; i < 16; i++)
@@ -158,6 +159,8 @@ public class ShadowFrontierSceneGenerator
                 Color.Lerp(groundColor, Color.gray, 0.5f);
         }
 
+        CreateTrainingEnemies(sceneName, groundColor);
+
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
         cameraObject.transform.position = new Vector3(0, 4, -6);
@@ -180,13 +183,42 @@ public class ShadowFrontierSceneGenerator
         lightObject.transform.rotation =
             Quaternion.Euler(50, -30, 0);
 
-        CreateMobileControls(player, follow);
+        CreateMobileControls(player, follow, combat);
 
         SaveScene(sceneName);
     }
 
 
-    private static void CreateMobileControls(GameObject player, ThirdPersonCamera cameraController)
+    private static void CreateTrainingEnemies(
+        string sceneName,
+        Color worldColor)
+    {
+        Vector3[] positions =
+        {
+            new Vector3(0f, 1f, 2.2f),
+            new Vector3(-3f, 1f, 5f),
+            new Vector3(3f, 1f, 5f)
+        };
+
+        for (int i = 0; i < positions.Length; i++)
+        {
+            GameObject enemy =
+                GameObject.CreatePrimitive(PrimitiveType.Capsule);
+
+            enemy.name = sceneName + " Training Enemy " + (i + 1);
+            enemy.transform.position = positions[i];
+
+            enemy.GetComponent<Renderer>().material.color =
+                Color.Lerp(worldColor, Color.red, 0.65f);
+
+            enemy.AddComponent<EnemyHealth>();
+        }
+    }
+
+    private static void CreateMobileControls(
+        GameObject player,
+        ThirdPersonCamera cameraController,
+        PlayerCombat combat)
     {
         Canvas canvas = CreateCanvas();
 
@@ -198,7 +230,8 @@ public class ShadowFrontierSceneGenerator
             "JUMP",
             new Vector2(-170, 150),
             player,
-            MobileActionButton.ActionType.Jump
+            MobileActionButton.ActionType.Jump,
+            combat
         );
 
         CreateActionButton(
@@ -206,7 +239,17 @@ public class ShadowFrontierSceneGenerator
             "SPRINT",
             new Vector2(-350, 150),
             player,
-            MobileActionButton.ActionType.Sprint
+            MobileActionButton.ActionType.Sprint,
+            combat
+        );
+
+        CreateActionButton(
+            canvas.transform,
+            "ATTACK",
+            new Vector2(-170, 320),
+            player,
+            MobileActionButton.ActionType.Attack,
+            combat
         );
     }
 
@@ -297,7 +340,8 @@ public class ShadowFrontierSceneGenerator
         string label,
         Vector2 position,
         GameObject player,
-        MobileActionButton.ActionType actionType)
+        MobileActionButton.ActionType actionType,
+        PlayerCombat combat)
     {
         GameObject obj = new GameObject(
             label + " Button",
@@ -322,7 +366,7 @@ public class ShadowFrontierSceneGenerator
         MobileActionButton action =
             obj.GetComponent<MobileActionButton>();
 
-        action.Setup(player.GetComponent<PlayerMotor>(), actionType);
+        action.Setup(player.GetComponent<PlayerMotor>(), actionType, combat);
 
         GameObject textObj = new GameObject(
             "Button Text",
