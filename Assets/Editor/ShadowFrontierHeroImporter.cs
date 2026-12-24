@@ -2,6 +2,8 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Unity.Netcode;
+using System.Linq;
 
 public static class ShadowFrontierHeroImporter
 {
@@ -32,14 +34,8 @@ public static class ShadowFrontierHeroImporter
                 continue;
             }
 
-            AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(path)
-                as AnimationClip[];
-            if (clips == null || clips.Length == 0)
-            {
-                var all = AssetDatabase.LoadAllAssetsAtPath(path);
-                clips = System.Array.FindAll(all, x => x is AnimationClip)
-                    as AnimationClip[];
-            }
+            Object[] all = AssetDatabase.LoadAllAssetsAtPath(path);
+            AnimationClip[] clips = all.OfType<AnimationClip>().ToArray();
 
             string heroName = Path.GetFileNameWithoutExtension(path);
             string controllerPath = Controllers + "/" + heroName + ".controller";
@@ -60,6 +56,16 @@ public static class ShadowFrontierHeroImporter
 
             string prefabPath = Prefabs + "/" + heroName + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+
+            if (heroName == "Shadow_Warrior")
+            {
+                if (instance.GetComponent<NetworkObject>() == null)
+                    instance.AddComponent<NetworkObject>();
+                if (instance.GetComponent<OnlinePlayerAvatar>() == null)
+                    instance.AddComponent<OnlinePlayerAvatar>();
+                EnsureFolder("Assets/Resources");
+                PrefabUtility.SaveAsPrefabAsset(instance, "Assets/Resources/OnlinePlayer.prefab");
+            }
             Object.DestroyImmediate(instance);
             imported++;
         }
