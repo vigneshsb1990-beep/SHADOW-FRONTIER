@@ -9,6 +9,18 @@ public class MobileJoystick : MonoBehaviour,
     [SerializeField] private PlayerMotor player;
     [SerializeField] private float movementRadius = 70f;
 
+    public void Setup(
+        RectTransform backgroundRect,
+        RectTransform handleRect,
+        PlayerMotor targetPlayer,
+        float radius)
+    {
+        background = backgroundRect;
+        handle = handleRect;
+        player = targetPlayer;
+        movementRadius = radius;
+    }
+
     public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
 
     public void OnDrag(PointerEventData eventData)

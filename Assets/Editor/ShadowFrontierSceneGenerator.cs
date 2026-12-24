@@ -190,6 +190,8 @@ public class ShadowFrontierSceneGenerator
     {
         Canvas canvas = CreateCanvas();
 
+        CreateVirtualJoystick(canvas.transform, player);
+
         CreateActionButton(
             canvas.transform,
             "JUMP",
@@ -204,6 +206,63 @@ public class ShadowFrontierSceneGenerator
             new Vector2(-350, 150),
             player,
             MobileActionButton.ActionType.Sprint
+        );
+    }
+
+    private static void CreateVirtualJoystick(
+        Transform parent,
+        GameObject player)
+    {
+        GameObject background = new GameObject(
+            "Movement Joystick",
+            typeof(RectTransform),
+            typeof(Image),
+            typeof(MobileJoystick)
+        );
+
+        background.transform.SetParent(parent, false);
+
+        RectTransform backgroundRect =
+            background.GetComponent<RectTransform>();
+
+        backgroundRect.anchorMin = Vector2.zero;
+        backgroundRect.anchorMax = Vector2.zero;
+        backgroundRect.pivot = Vector2.zero;
+        backgroundRect.sizeDelta = new Vector2(220, 220);
+        backgroundRect.anchoredPosition = new Vector2(80, 80);
+
+        Image backgroundImage = background.GetComponent<Image>();
+        backgroundImage.color = new Color(0.1f, 0.15f, 0.2f, 0.55f);
+
+        GameObject handle = new GameObject(
+            "Joystick Handle",
+            typeof(RectTransform),
+            typeof(Image)
+        );
+
+        handle.transform.SetParent(background.transform, false);
+
+        RectTransform handleRect =
+            handle.GetComponent<RectTransform>();
+
+        handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+        handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+        handleRect.pivot = new Vector2(0.5f, 0.5f);
+        handleRect.sizeDelta = new Vector2(90, 90);
+        handleRect.anchoredPosition = Vector2.zero;
+
+        Image handleImage = handle.GetComponent<Image>();
+        handleImage.color = new Color(0.3f, 0.65f, 1f, 0.9f);
+        handleImage.raycastTarget = false;
+
+        MobileJoystick joystick =
+            background.GetComponent<MobileJoystick>();
+
+        joystick.Setup(
+            backgroundRect,
+            handleRect,
+            player.GetComponent<PlayerMotor>(),
+            70f
         );
     }
 
