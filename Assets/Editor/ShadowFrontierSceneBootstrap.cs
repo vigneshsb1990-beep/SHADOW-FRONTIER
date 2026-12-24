@@ -1,10 +1,19 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 [InitializeOnLoad]
-public static class ShadowFrontierSceneBootstrap
+public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
 {
+    public int callbackOrder => -1000;
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        EnsureScenesAreGenerated();
+    }
+
     private const string MainMenuPath = "Assets/ShadowFrontier/Scenes/MainMenu.unity";
 
     static ShadowFrontierSceneBootstrap()
