@@ -46,10 +46,13 @@ public class ShadowFrontierSceneGenerator
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        EditorUtility.DisplayDialog(
-            "SHADOW FRONTIER",
-            "Six scene files generated and registered.",
-            "OK");
+        if (!Application.isBatchMode)
+        {
+            EditorUtility.DisplayDialog(
+                "SHADOW FRONTIER",
+                "Six scene files generated and registered.",
+                "OK");
+        }
     }
 
     private static void CreateMainMenu()
