@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
@@ -10,6 +11,11 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private string deathTrigger = "Die";
     [SerializeField] private float destroyDelay = 3f;
 
+    private Renderer[] hitRenderers;
+    private Material[][] hitMaterials;
+    private Color[][] originalColors;
+    private Coroutine flashRoutine;
+
     private float currentHealth;
     private bool isDead;
 
@@ -20,6 +26,19 @@ public class EnemyHealth : MonoBehaviour
     private void Awake()
     {
         currentHealth = maxHealth;
+
+        hitRenderers = GetComponentsInChildren<Renderer>();
+        hitMaterials = new Material[hitRenderers.Length][];
+        originalColors = new Color[hitRenderers.Length][];
+
+        for (int i = 0; i < hitRenderers.Length; i++)
+        {
+            hitMaterials[i] = hitRenderers[i].materials;
+            originalColors[i] = new Color[hitMaterials[i].Length];
+
+            for (int j = 0; j < hitMaterials[i].Length; j++)
+                originalColors[i][j] = hitMaterials[i][j].color;
+        }
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -34,11 +53,39 @@ public class EnemyHealth : MonoBehaviour
         currentHealth = Mathf.Max(0f, currentHealth - damage);
 
         ShowDamagePopup(actualDamage);
+        TriggerHitFlash();
 
         if (currentHealth <= 0f)
             Die();
     }
 
+
+    private void TriggerHitFlash()
+    {
+        if (flashRoutine != null)
+            StopCoroutine(flashRoutine);
+
+        flashRoutine = StartCoroutine(FlashWhite());
+    }
+
+    private IEnumerator FlashWhite()
+    {
+        for (int i = 0; i < hitMaterials.Length; i++)
+        {
+            for (int j = 0; j < hitMaterials[i].Length; j++)
+                hitMaterials[i][j].color = Color.white;
+        }
+
+        yield return new WaitForSeconds(0.08f);
+
+        for (int i = 0; i < hitMaterials.Length; i++)
+        {
+            for (int j = 0; j < hitMaterials[i].Length; j++)
+                hitMaterials[i][j].color = originalColors[i][j];
+        }
+
+        flashRoutine = null;
+    }
 
     private void ShowDamagePopup(float damage)
     {
