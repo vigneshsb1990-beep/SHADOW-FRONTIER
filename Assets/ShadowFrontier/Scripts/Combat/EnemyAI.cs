@@ -1,4 +1,4 @@
-
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -17,6 +17,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float attackRange = 1.8f;
     [SerializeField] private float attackDamage = 10f;
     [SerializeField] private float attackCooldown = 1.2f;
+    [SerializeField] private float attackHitDelay = 0.35f;
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
@@ -26,6 +27,8 @@ public class EnemyAI : MonoBehaviour
     private CharacterController controller;
     private float verticalVelocity;
     private float nextAttackTime;
+    private bool attackPending;
+    private Coroutine attackRoutine;
 
     public void Setup(PlayerHealth target)
     {
@@ -50,7 +53,6 @@ public class EnemyAI : MonoBehaviour
 
         Vector3 offset = player.transform.position - transform.position;
         offset.y = 0f;
-
         float distance = offset.magnitude;
 
         if (distance > detectionRange)
@@ -65,7 +67,6 @@ public class EnemyAI : MonoBehaviour
         if (direction.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
-
             transform.rotation = Quaternion.Slerp(
                 transform.rotation,
                 targetRotation,
@@ -82,7 +83,7 @@ public class EnemyAI : MonoBehaviour
         {
             SetMovementAnimation(0f);
             ApplyGravity(Vector3.zero);
-            AttackPlayer();
+            TryAttack();
         }
     }
 
@@ -101,21 +102,54 @@ public class EnemyAI : MonoBehaviour
 
         Vector3 velocity = horizontalVelocity;
         velocity.y = verticalVelocity;
-
         controller.Move(velocity * Time.deltaTime);
     }
 
-    private void AttackPlayer()
+    private void TryAttack()
     {
-        if (Time.time < nextAttackTime)
+        if (attackPending || Time.time < nextAttackTime)
             return;
 
-        nextAttackTime = Time.time + attackCooldown;
+        nextAttackTime = Time.time + Mathf.Max(0.05f, attackCooldown);
+        attackPending = true;
 
         if (animator != null && !string.IsNullOrEmpty(attackTrigger))
             animator.SetTrigger(attackTrigger);
 
-        player.TakeDamage(attackDamage);
+        attackRoutine = StartCoroutine(ApplyAttackAtImpact());
+    }
+
+    private IEnumerator ApplyAttackAtImpact()
+    {
+        yield return new WaitForSeconds(Mathf.Max(0f, attackHitDelay));
+
+        if (player != null && !player.IsDead)
+        {
+            Vector3 toPlayer = player.transform.position - transform.position;
+            toPlayer.y = 0f;
+
+            if (toPlayer.magnitude <= Mathf.Max(0f, attackRange) + 0.25f)
+            {
+                float facing = Vector3.Dot(
+                    transform.forward,
+                    toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : transform.forward
+                );
+
+                if (facing >= 0.25f)
+                    player.TakeDamage(Mathf.Max(0f, attackDamage));
+            }
+        }
+
+        attackPending = false;
+        attackRoutine = null;
+    }
+
+    private void OnDisable()
+    {
+        if (attackRoutine != null)
+            StopCoroutine(attackRoutine);
+
+        attackRoutine = null;
+        attackPending = false;
     }
 }
-
