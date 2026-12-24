@@ -216,11 +216,73 @@ public class ShadowFrontierSceneGenerator
 
             DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
             enemy.AddComponent<CharacterController>();
-            enemy.AddComponent<EnemyHealth>();
+            EnemyHealth enemyHealth = enemy.AddComponent<EnemyHealth>();
 
             EnemyAI ai = enemy.AddComponent<EnemyAI>();
             ai.Setup(player.GetComponent<PlayerHealth>());
+            CreateEnemyHealthBar(enemy.transform, enemyHealth);
         }
+    }
+
+
+    private static void CreateEnemyHealthBar(
+        Transform enemy,
+        EnemyHealth enemyHealth)
+    {
+        GameObject canvasObject = new GameObject(
+            "Enemy Health Bar",
+            typeof(RectTransform),
+            typeof(Canvas));
+
+        canvasObject.transform.SetParent(enemy, false);
+        canvasObject.transform.localPosition = new Vector3(0, 1.35f, 0);
+        canvasObject.transform.localScale = Vector3.one * 0.01f;
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+
+        RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
+        canvasRect.sizeDelta = new Vector2(160, 18);
+
+        GameObject background = new GameObject(
+            "Health Background",
+            typeof(RectTransform),
+            typeof(Image));
+        background.transform.SetParent(canvasObject.transform, false);
+
+        RectTransform bgRect = background.GetComponent<RectTransform>();
+        bgRect.anchorMin = Vector2.zero;
+        bgRect.anchorMax = Vector2.one;
+        bgRect.offsetMin = Vector2.zero;
+        bgRect.offsetMax = Vector2.zero;
+
+        Image bgImage = background.GetComponent<Image>();
+        bgImage.color = new Color(0.08f, 0.08f, 0.08f, 0.9f);
+        bgImage.raycastTarget = false;
+
+        GameObject fillObject = new GameObject(
+            "Health Fill",
+            typeof(RectTransform),
+            typeof(Image));
+        fillObject.transform.SetParent(background.transform, false);
+
+        RectTransform fillRect = fillObject.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = new Vector2(2, 2);
+        fillRect.offsetMax = new Vector2(-2, -2);
+
+        Image fill = fillObject.GetComponent<Image>();
+        fill.color = Color.red;
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fill.fillAmount = 1f;
+        fill.raycastTarget = false;
+
+        EnemyHealthBar healthBar =
+            canvasObject.AddComponent<EnemyHealthBar>();
+        healthBar.Setup(enemyHealth, fill);
     }
 
     private static void CreateMobileControls(
