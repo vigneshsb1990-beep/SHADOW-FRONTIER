@@ -17,6 +17,10 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float attackDamage = 10f;
     [SerializeField] private float attackCooldown = 1.2f;
 
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string attackTrigger = "Attack";
+
     private CharacterController controller;
     private float verticalVelocity;
     private float nextAttackTime;
@@ -29,6 +33,9 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
 
     private void Update()
@@ -47,10 +54,10 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        if (distance > attackRange)
-        {
-            Vector3 direction = offset.normalized;
+        Vector3 direction = offset.normalized;
 
+        if (direction.sqrMagnitude > 0.001f)
+        {
             Quaternion targetRotation =
                 Quaternion.LookRotation(direction);
 
@@ -59,7 +66,10 @@ public class EnemyAI : MonoBehaviour
                 targetRotation,
                 rotationSpeed * Time.deltaTime
             );
+        }
 
+        if (distance > attackRange)
+        {
             ApplyGravity(direction * moveSpeed);
         }
         else
@@ -88,6 +98,10 @@ public class EnemyAI : MonoBehaviour
             return;
 
         nextAttackTime = Time.time + attackCooldown;
+
+        if (animator != null && !string.IsNullOrEmpty(attackTrigger))
+            animator.SetTrigger(attackTrigger);
+
         player.TakeDamage(attackDamage);
     }
 }
