@@ -55,7 +55,11 @@ def build(cfg):
    for pb in rig.pose.bones:pb.keyframe_insert(data_path="rotation_euler",frame=frame,group=pb.name)
   act.use_fake_user=True
  action("Idle",[(1,{}),(12,{"Chest":(.025,0,0)}),(24,{})]);action("Run",[(1,{"UpperArm.L":(.65,0,0),"UpperArm.R":(-.65,0,0),"Thigh.L":(-.7,0,0),"Thigh.R":(.7,0,0)}),(7,{"UpperArm.L":(-.65,0,0),"UpperArm.R":(.65,0,0),"Thigh.L":(.7,0,0),"Thigh.R":(-.7,0,0)}),(13,{"UpperArm.L":(.65,0,0),"UpperArm.R":(-.65,0,0),"Thigh.L":(-.7,0,0),"Thigh.R":(.7,0,0)})]);action("Attack",[(1,{}),(7,{"UpperArm.R":(-1.5,0,0),"Forearm.R":(-.5,0,0)}),(12,{"UpperArm.R":(.9,0,0),"Forearm.R":(.4,0,0)}),(18,{})]);action("Hit",[(1,{}),(4,{"Chest":(.45,0,0),"Head":(-.2,0,0)}),(9,{})]);action("Death",[(1,{}),(12,{"Chest":(.8,0,0),"Hips":(.35,0,0)}),(24,{"Chest":(1.2,0,0),"Hips":(.7,0,0)})])
- rig.animation_data.action=bpy.data.actions.get(name+"_Idle");bpy.context.scene.frame_end=24;bpy.context.scene.frame_set(1);bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
+ # Preserve every action as its own NLA strip so the glTF exporter includes all five clips.
+ for act in [a for a in bpy.data.actions if a.name.startswith(name+"_")]:
+  track=rig.animation_data.nla_tracks.new();track.name=act.name
+  track.strips.new(act.name,int(act.frame_range[0]),act)
+ rig.animation_data.action=Nonebpy.context.scene.frame_end=24;bpy.context.scene.frame_set(1);bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
  bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,name+".blend"));bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+".glb"),export_format="GLB",use_selection=True,export_animations=True,export_skins=True,export_materials="EXPORT");print("EXPORTED",name)
 for hero in HEROES:build(hero)
 print("ROSTER COMPLETE",OUT,"Review auto weights and animation deformation in Blender.")
