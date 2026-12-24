@@ -4,8 +4,6 @@ using UnityEditor.Animations;
 using UnityEngine;
 using Unity.Netcode;
 using System.Linq;
-using Unity.Netcode;
-using System.Linq;
 
 public static class ShadowFrontierHeroImporter
 {
@@ -104,8 +102,8 @@ public static class ShadowFrontierHeroImporter
             return;
         }
 
-        AnimatorState state = controller.AddMotion(clip);
-        state.name = stateName;
+        AnimatorState state = controller.layers[0].stateMachine.AddState(stateName);
+        state.motion = clip;
         if (stateName == "Idle") controller.layers[0].stateMachine.defaultState = state;
     }
 
