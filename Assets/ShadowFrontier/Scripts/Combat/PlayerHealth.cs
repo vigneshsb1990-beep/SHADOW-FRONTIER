@@ -5,8 +5,12 @@ public class PlayerHealth : MonoBehaviour
     [Header("Health Settings")]
     [SerializeField] private float maxHealth = 100f;
 
+    [Header("Damage Protection")]
+    [SerializeField] private float damageCooldown = 0.75f;
+
     private float currentHealth;
     private bool isDead;
+    private float nextDamageTime;
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
@@ -21,6 +25,11 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || damage <= 0f)
             return;
+
+        if (Time.time < nextDamageTime)
+            return;
+
+        nextDamageTime = Time.time + damageCooldown;
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
 
@@ -38,6 +47,7 @@ public class PlayerHealth : MonoBehaviour
         isDead = true;
 
         PlayerMotor motor = GetComponent<PlayerMotor>();
+
         if (motor != null)
             motor.SetMovementEnabled(false);
 
