@@ -180,7 +180,87 @@ public class ShadowFrontierSceneGenerator
         lightObject.transform.rotation =
             Quaternion.Euler(50, -30, 0);
 
+        CreateMobileControls(player);
+
         SaveScene(sceneName);
+    }
+
+
+    private static void CreateMobileControls(GameObject player)
+    {
+        Canvas canvas = CreateCanvas();
+
+        CreateActionButton(
+            canvas.transform,
+            "JUMP",
+            new Vector2(-170, 150),
+            player,
+            MobileActionButton.ActionType.Jump
+        );
+
+        CreateActionButton(
+            canvas.transform,
+            "SPRINT",
+            new Vector2(-350, 150),
+            player,
+            MobileActionButton.ActionType.Sprint
+        );
+    }
+
+    private static void CreateActionButton(
+        Transform parent,
+        string label,
+        Vector2 position,
+        GameObject player,
+        MobileActionButton.ActionType actionType)
+    {
+        GameObject obj = new GameObject(
+            label + " Button",
+            typeof(RectTransform),
+            typeof(Image),
+            typeof(Button),
+            typeof(MobileActionButton)
+        );
+
+        obj.transform.SetParent(parent, false);
+
+        RectTransform rect = obj.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1, 0);
+        rect.anchorMax = new Vector2(1, 0);
+        rect.pivot = new Vector2(1, 0);
+        rect.sizeDelta = new Vector2(145, 145);
+        rect.anchoredPosition = position;
+
+        obj.GetComponent<Image>().color =
+            new Color(0.08f, 0.25f, 0.45f, 0.9f);
+
+        MobileActionButton action =
+            obj.GetComponent<MobileActionButton>();
+
+        action.Setup(player.GetComponent<PlayerMotor>(), actionType);
+
+        GameObject textObj = new GameObject(
+            "Button Text",
+            typeof(RectTransform),
+            typeof(Text)
+        );
+
+        textObj.transform.SetParent(obj.transform, false);
+
+        RectTransform textRect =
+            textObj.GetComponent<RectTransform>();
+
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        Text text = textObj.GetComponent<Text>();
+        text.text = label;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.fontSize = 24;
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
     }
 
     private static void NewScene()
