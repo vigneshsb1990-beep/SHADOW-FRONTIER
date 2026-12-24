@@ -86,7 +86,7 @@ LightmapSettings:
     m_PVRFilteringAtrousPositionSigmaIndirect: 2
     m_PVRFilteringAtrousPositionSigmaAO: 1
     m_PVRFilteringAtrousNormalSigma: 0.1
-    m_PVRFilteringAtrous albedoSigma: 0.5
+    m_PVRFilteringAtrousAlbedoSigma: 0.5
   m_LightingDataAsset: {fileID: 0}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
