@@ -392,8 +392,29 @@ public class ShadowFrontierSceneGenerator
         message.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
         message.raycastTarget = false;
 
+        GameObject flashObject = new GameObject(
+            "Player Damage Flash",
+            typeof(RectTransform),
+            typeof(Image));
+
+        flashObject.transform.SetParent(parent, false);
+
+        RectTransform flashRect =
+            flashObject.GetComponent<RectTransform>();
+
+        flashRect.anchorMin = Vector2.zero;
+        flashRect.anchorMax = Vector2.one;
+        flashRect.offsetMin = Vector2.zero;
+        flashRect.offsetMax = Vector2.zero;
+
+        Image flash = flashObject.GetComponent<Image>();
+        flash.color = new Color(1f, 0f, 0f, 0f);
+        flash.raycastTarget = false;
+
+        flashObject.transform.SetAsLastSibling();
+
         CombatHUD hud = parent.gameObject.AddComponent<CombatHUD>();
-        hud.Setup(playerHealth, fill, defeat);
+        hud.Setup(playerHealth, fill, defeat, flash);
     }
 
     private static void CreateCameraLookArea(
