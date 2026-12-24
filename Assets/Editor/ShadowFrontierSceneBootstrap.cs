@@ -4,23 +4,52 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-[InitializeOnLoad]
 public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
 {
-    public int callbackOrder => -1000;
-
-    public void OnPreprocessBuild(BuildReport report)
+    private const string Root = "Assets/ShadowFrontier/Scenes";
+    private static readonly string[] SceneNames =
     {
-        EnsureScenesAreGenerated();
-    }
+        "MainMenu", "WorldSelect", "FantasyWorld",
+        "MilitaryWorld", "SurvivalWorld", "CityWorld"
+    };
 
-    private const string MainMenuPath = "Assets/ShadowFrontier/Scenes/MainMenu.unity";
+    public int callbackOrder => -1000;
 
     static ShadowFrontierSceneBootstrap()
     {
-        // Unity Cloud Build opens the project in batch mode. Generate the
-        // actual scene objects before the Android player build begins.
         EditorApplication.delayCall += EnsureScenesAreGenerated;
+    }
+
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        // Always validate immediately before a player build. A scene filename
+        // alone is not proof that it contains renderable game objects.
+        EnsureScenesAreGenerated();
+        ValidateScenesOrFailBuild();
+    }
+
+    private static bool ScenesNeedGeneration()
+    {
+        foreach (string sceneName in SceneNames)
+        {
+            string path = Root + "/" + sceneName + ".unity";
+            if (!File.Exists(path))
+                return true;
+
+            string yaml = File.ReadAllText(path);
+            if (!yaml.Contains("m_Name: ") ||
+                !yaml.Contains("m_Name: Main Camera") &&
+                sceneName.EndsWith("World") ||
+                sceneName == "MainMenu" &&
+                (!yaml.Contains("m_Name: Canvas") ||
+                 !yaml.Contains("m_Name: Main Menu Controller")) ||
+                sceneName == "WorldSelect" &&
+                (!yaml.Contains("m_Name: Canvas") ||
+                 !yaml.Contains("m_Name: World Selection Controller")))
+                return true;
+        }
+
+        return false;
     }
 
     private static void EnsureScenesAreGenerated()
@@ -31,28 +60,55 @@ public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
             return;
         }
 
-        bool needsGeneration = !File.Exists(MainMenuPath);
-
-        if (!needsGeneration)
-        {
-            string sceneText = File.ReadAllText(MainMenuPath);
-            needsGeneration = !sceneText.Contains("Main Menu Controller") ||
-                              !sceneText.Contains("Canvas");
-        }
-
-        if (!needsGeneration)
+        if (!ScenesNeedGeneration())
             return;
 
         Debug.LogWarning(
-            "SHADOW FRONTIER: scene files are empty or incomplete. " +
-            "Generating the six playable starter scenes before build.");
+            "SHADOW FRONTIER: one or more scenes are missing or empty. " +
+            "Generating all six scenes now.");
 
         ShadowFrontierSceneGenerator.GenerateAllScenes();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
+        if (ScenesNeedGeneration())
+            Debug.LogError(
+                "SHADOW FRONTIER: scene generation did not pass validation. " +
+                "Do not install this build.");
+
+        else
+            Debug.Log(
+                "SHADOW FRONTIER: all six scene files passed content validation.");
+    }
+
+    private static void ValidateScenesOrFailBuild()
+    {
+        if (ScenesNeedGeneration())
+            throw new BuildFailedException(
+                "SHADOW FRONTIER build stopped: scene files are missing or " +
+                "empty. Check ShadowFrontierSceneGenerator errors.");
+
+        foreach (string sceneName in SceneNames)
+        {
+            string scenePath = Root + "/" + sceneName + ".unity";
+            bool registered = false;
+
+            foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+            {
+                if (scene.enabled && scene.path == scenePath)
+                {
+                    registered = true;
+                    break;
+                }
+            }
+
+            if (!registered)
+                throw new BuildFailedException(
+                    "SHADOW FRONTIER build stopped: " + sceneName +
+                    " is not enabled in Build Settings.");
+        }
+
         Debug.Log(
-            "SHADOW FRONTIER: automatic scene generation completed. " +
-            "Verify scene contents in the build log.");
+            "SHADOW FRONTIER: pre-build scene validation passed for all six scenes.");
     }
 }
