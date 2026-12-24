@@ -180,16 +180,17 @@ public class ShadowFrontierSceneGenerator
         lightObject.transform.rotation =
             Quaternion.Euler(50, -30, 0);
 
-        CreateMobileControls(player);
+        CreateMobileControls(player, follow);
 
         SaveScene(sceneName);
     }
 
 
-    private static void CreateMobileControls(GameObject player)
+    private static void CreateMobileControls(GameObject player, ThirdPersonCamera cameraController)
     {
         Canvas canvas = CreateCanvas();
 
+        CreateCameraLookArea(canvas.transform, cameraController);
         CreateVirtualJoystick(canvas.transform, player);
 
         CreateActionButton(
@@ -207,6 +208,31 @@ public class ShadowFrontierSceneGenerator
             player,
             MobileActionButton.ActionType.Sprint
         );
+    }
+
+    private static void CreateCameraLookArea(
+        Transform parent,
+        ThirdPersonCamera cameraController)
+    {
+        GameObject area = new GameObject(
+            "Camera Look Area",
+            typeof(RectTransform),
+            typeof(Image),
+            typeof(MobileCameraLook));
+
+        area.transform.SetParent(parent, false);
+
+        RectTransform rect = area.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        Image image = area.GetComponent<Image>();
+        image.color = new Color(1f, 1f, 1f, 0f);
+        image.raycastTarget = true;
+
+        area.GetComponent<MobileCameraLook>().Setup(cameraController);
     }
 
     private static void CreateVirtualJoystick(
