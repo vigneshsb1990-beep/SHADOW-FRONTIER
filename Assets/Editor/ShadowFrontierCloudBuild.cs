@@ -18,7 +18,8 @@ public static class ShadowFrontierCloudBuild
             "SHADOW FRONTIER active render pipeline: " +
             (activePipeline != null ? activePipeline.name : "None (Built-in fallback)"));
 
-        ShadowFrontierSceneGenerator.GenerateAllScenes();
+        // Build safety: never regenerate or overwrite scenes during an automated build.
+        // Scene generation must be an explicit editor action after reviewing the current project.
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
@@ -76,7 +77,8 @@ public static class ShadowFrontierCloudBuild
             "SHADOW FRONTIER active render pipeline: " +
             (activePipeline != null ? activePipeline.name : "None (Built-in fallback)"));
 
-        ShadowFrontierSceneGenerator.GenerateAllScenes();
+        // Build safety: never regenerate or overwrite scenes during an automated build.
+        // Scene generation must be an explicit editor action after reviewing the current project.
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
