@@ -63,6 +63,42 @@ public static class ShadowFrontierCloudBuild
         Debug.Log("SHADOW FRONTIER APK created: " + options.locationPathName);
     }
 
+    /// <summary>
+    /// Pre-export hook for Unity Build Automation (UBA). Configures URP, generates
+    /// all six starter scenes (preserving existing placeholders and hero import
+    /// requirements), and applies Android Player Settings without invoking
+    /// BuildPipeline.BuildPlayer, because UBA performs the player export itself.
+    /// </summary>
+    public static void PrepareForCloudBuild()
+    {
+        var activePipeline = ShadowFrontierURPSetup.EnsureConfigured();
+        Debug.Log(
+            "SHADOW FRONTIER active render pipeline: " +
+            (activePipeline != null ? activePipeline.name : "None (Built-in fallback)"));
+
+        ShadowFrontierSceneGenerator.GenerateAllScenes();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+            !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+            throw new Exception("Could not switch Unity to the Android build target.");
+
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+        PlayerSettings.productName = "SHADOW FRONTIER";
+        PlayerSettings.applicationIdentifier = "com.shadowfrontier.game";
+
+        string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+        if (scenes.Length != 6)
+            throw new Exception("Expected six enabled scenes, found " + scenes.Length);
+
+        Debug.Log("SHADOW FRONTIER pre-export preparation complete for Unity Build Automation (6 enabled scenes).");
+    }
+
     private static string GetBuildPath()
     {
         string[] args = Environment.GetCommandLineArgs();
