@@ -14,22 +14,45 @@ public class MainMenuController : MonoBehaviour
         OpenWorldSelection();
     }
 
+    private OnlineSessionManager subscribedManager;
+
     public void PlayOnline()
     {
         GameSession.SelectOnline();
-        OnlineSessionManager manager = FindFirstObjectByType<OnlineSessionManager>();
+        OnlineSessionManager manager = GetSessionManager();
         if (manager == null) { SetStatus("Online services are not initialized."); return; }
-        manager.StatusChanged += SetStatus;
         manager.HostOnline();
     }
 
     public void JoinOnline()
     {
         GameSession.SelectOnline();
-        OnlineSessionManager manager = FindFirstObjectByType<OnlineSessionManager>();
+        OnlineSessionManager manager = GetSessionManager();
         if (manager == null) { SetStatus("Online services are not initialized."); return; }
-        manager.StatusChanged += SetStatus;
         manager.JoinOnline(joinCodeInput != null ? joinCodeInput.text : "");
+    }
+
+    private OnlineSessionManager GetSessionManager()
+    {
+        OnlineSessionManager manager = FindFirstObjectByType<OnlineSessionManager>();
+        if (manager != subscribedManager)
+        {
+            if (subscribedManager != null)
+                subscribedManager.StatusChanged -= SetStatus;
+            subscribedManager = manager;
+            if (subscribedManager != null)
+                subscribedManager.StatusChanged += SetStatus;
+        }
+        return manager;
+    }
+
+    private void OnDestroy()
+    {
+        if (subscribedManager != null)
+        {
+            subscribedManager.StatusChanged -= SetStatus;
+            subscribedManager = null;
+        }
     }
 
     private void SetStatus(string message)
