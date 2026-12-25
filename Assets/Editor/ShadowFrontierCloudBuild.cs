@@ -92,6 +92,8 @@ public static class ShadowFrontierCloudBuild
         PlayerSettings.productName = "SHADOW FRONTIER";
         PlayerSettings.applicationIdentifier = "com.shadowfrontier.game";
 
+        AssetDatabase.SaveAssets();
+
         string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length != 6)
             throw new Exception("Expected six enabled scenes, found " + scenes.Length);
