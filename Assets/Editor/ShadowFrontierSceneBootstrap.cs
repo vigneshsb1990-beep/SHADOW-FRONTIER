@@ -62,30 +62,20 @@ public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
     private static void EnsureScenesAreGenerated()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating)
-        {
-            EditorApplication.delayCall += EnsureScenesAreGenerated;
-            return;
-        }
-
-        if (!ScenesNeedGeneration())
-            return;
-
-        Debug.LogWarning(
-            "SHADOW FRONTIER: one or more scenes are missing or empty. " +
-            "Generating all six scenes now.");
-
-        ShadowFrontierSceneGenerator.GenerateAllScenes();
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
+            throw new BuildFailedException(
+                "SHADOW FRONTIER build stopped: Unity is still compiling or importing assets. " +
+                "Wait for the Editor to become idle, then build again.");
 
         if (ScenesNeedGeneration())
-            Debug.LogError(
-                "SHADOW FRONTIER: scene generation did not pass validation. " +
-                "Do not install this build.");
+            throw new BuildFailedException(
+                "SHADOW FRONTIER build stopped safely: one or more scenes are missing or still " +
+                "templates. No scenes were regenerated or overwritten. Open the project in Unity, " +
+                "review/back up the existing scenes, then explicitly run " +
+                "'Shadow Frontier > Generate All Game Scenes' only if you intend to create the starter scenes. " +
+                "Re-check all six scenes before building.");
 
-        else
-            Debug.Log(
-                "SHADOW FRONTIER: all six scene files passed content validation.");
+        Debug.Log(
+            "SHADOW FRONTIER: all six scene files passed content validation; no scene regeneration performed.");
     }
 
     private static void ValidateScenesOrFailBuild()
