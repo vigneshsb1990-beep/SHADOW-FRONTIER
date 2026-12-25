@@ -13,6 +13,11 @@ public static class ShadowFrontierCloudBuild
 
     public static void BuildAndroid()
     {
+        var activePipeline = ShadowFrontierURPSetup.EnsureConfigured();
+        Debug.Log(
+            "SHADOW FRONTIER active render pipeline: " +
+            (activePipeline != null ? activePipeline.name : "None (Built-in fallback)"));
+
         ShadowFrontierSceneGenerator.GenerateAllScenes();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();

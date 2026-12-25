@@ -27,6 +27,8 @@ public class ShadowFrontierSceneGenerator
         EnsureFolder(MaterialsRoot);
         EnsureFolder(PrefabsRoot);
 
+        ShadowFrontierURPSetup.EnsureConfigured();
+
         EnemyHealth trainingEnemyPrefab = EnsureTrainingEnemyPrefab();
 
         CreateMainMenu();
