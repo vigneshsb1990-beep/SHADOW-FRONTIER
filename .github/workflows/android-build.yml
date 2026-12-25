@@ -1,0 +1,37 @@
+name: SHADOW FRONTIER Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/realistic-hero-roster
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          targetPlatform: Android
+          unityVersion: 6000.0.60f1
+          buildMethod: ShadowFrontierCloudBuild.BuildAndroid
+          buildsPath: BuildOutput
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHADOW-FRONTIER-Android-APK
+          path: Build/SHADOW_FRONTIER.apk
+          if-no-files-found: error
+          retention-days: 14
