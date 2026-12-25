@@ -23,7 +23,10 @@ public class OnlinePlayerAvatar : NetworkBehaviour
         if (!IsSpawned) return;
         if (IsOwner && IsClient)
         {
-            Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            Vector2 input = Vector2.zero;
+#if ENABLE_LEGACY_INPUT_MANAGER
+            input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+#endif
             Vector3 move = new Vector3(input.x, 0, input.y).normalized;
             SubmitMovementServerRpc(transform.position + move * moveSpeed * Time.deltaTime,
                 move.sqrMagnitude > 0.01f ? Quaternion.LookRotation(move) : transform.rotation);
@@ -48,6 +51,7 @@ public class OnlinePlayerAvatar : NetworkBehaviour
 
     private void SetVisible(bool visible)
     {
+        if (playerRenderers == null) return;
         foreach (Renderer r in playerRenderers) if (r != null) r.enabled = visible;
     }
 }

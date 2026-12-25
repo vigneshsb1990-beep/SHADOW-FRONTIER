@@ -115,6 +115,7 @@ public class ShadowFrontierSceneGenerator
         root.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.15f, 0.95f);
 
         Text text = CreateText(root.transform, "Input Text", Vector2.zero, 22);
+        text.text = string.Empty;
         RectTransform textRect = text.rectTransform;
         textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
         textRect.offsetMin = new Vector2(12, 4); textRect.offsetMax = new Vector2(-12, -4);
