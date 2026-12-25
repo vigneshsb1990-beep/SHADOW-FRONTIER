@@ -21,7 +21,7 @@ public static class ShadowFrontierRuntimeRecovery
     {
         if (scene.name == "MainMenu")
         {
-            if (Object.FindObjectOfType<Canvas>() == null)
+            if (Object.FindFirstObjectByType<Canvas>() == null)
                 CreateMenu("SHADOW FRONTIER", "TAP TO ENTER", "WorldSelect");
             EnsureEventSystem();
             return;
@@ -29,7 +29,7 @@ public static class ShadowFrontierRuntimeRecovery
 
         if (scene.name == "WorldSelect")
         {
-            if (Object.FindObjectOfType<Canvas>() == null)
+            if (Object.FindFirstObjectByType<Canvas>() == null)
             {
                 Canvas canvas = CreateCanvas();
                 AddTitle(canvas.transform, "SELECT YOUR WORLD");
@@ -80,7 +80,7 @@ public static class ShadowFrontierRuntimeRecovery
         rect.sizeDelta = new Vector2(1000, 100);
         rect.anchoredPosition = position;
         Text text = go.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = size;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
@@ -111,7 +111,7 @@ public static class ShadowFrontierRuntimeRecovery
         labelRect.offsetMin = Vector2.zero;
         labelRect.offsetMax = Vector2.zero;
         Text text = labelObject.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = 28;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
@@ -120,13 +120,13 @@ public static class ShadowFrontierRuntimeRecovery
 
     private static void EnsureEventSystem()
     {
-        if (Object.FindObjectOfType<EventSystem>() == null)
+        if (Object.FindFirstObjectByType<EventSystem>() == null)
             new GameObject("Runtime EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
     private static void EnsureWorldVisible()
     {
-        if (Camera.main == null && Object.FindObjectOfType<Camera>() == null)
+        if (Camera.main == null && Object.FindFirstObjectByType<Camera>() == null)
         {
             GameObject cameraObject = new GameObject("Recovery Main Camera");
             cameraObject.tag = "MainCamera";
@@ -138,7 +138,7 @@ public static class ShadowFrontierRuntimeRecovery
             camera.fieldOfView = 60;
         }
 
-        if (Object.FindObjectOfType<Light>() == null)
+        if (Object.FindFirstObjectByType<Light>() == null)
         {
             GameObject lightObject = new GameObject("Recovery Directional Light");
             Light light = lightObject.AddComponent<Light>();

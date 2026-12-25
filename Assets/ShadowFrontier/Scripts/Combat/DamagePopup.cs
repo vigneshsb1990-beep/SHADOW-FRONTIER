@@ -24,7 +24,7 @@ public class DamagePopup : MonoBehaviour
 
         popupText = textObject.GetComponent<Text>();
         popupText.text = "-" + Mathf.RoundToInt(damage);
-        popupText.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        popupText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         popupText.fontSize = 38;
         popupText.fontStyle = FontStyle.Bold;
         popupText.alignment = TextAnchor.MiddleCenter;

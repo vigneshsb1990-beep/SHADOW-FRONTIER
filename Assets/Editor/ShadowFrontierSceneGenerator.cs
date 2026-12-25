@@ -126,7 +126,7 @@ public class ShadowFrontierSceneGenerator
         GameObject go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
         go.transform.SetParent(parent, false);
         Text text = go.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = fontSize;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
@@ -450,7 +450,7 @@ public class ShadowFrontierSceneGenerator
         message.alignment = TextAnchor.MiddleCenter;
         message.color = Color.white;
         message.fontSize = 38;
-        message.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        message.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         message.raycastTarget = false;
 
         GameObject flashObject = new GameObject(
@@ -614,7 +614,7 @@ public class ShadowFrontierSceneGenerator
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
         text.fontSize = 24;
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 
     private static void NewScene()
@@ -703,6 +703,6 @@ public class ShadowFrontierSceneGenerator
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
         text.fontSize = 22;
-        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     }
 }

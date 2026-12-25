@@ -23,7 +23,7 @@ public class OnlineNetworkBootstrap : MonoBehaviour
         else
             config.PlayerPrefab = playerPrefab;
         manager.NetworkConfig = config;
-        if (FindObjectOfType<OnlineSessionManager>() == null)
+        if (FindFirstObjectByType<OnlineSessionManager>() == null)
             new GameObject("Online Session Manager").AddComponent<OnlineSessionManager>();
     }
 }

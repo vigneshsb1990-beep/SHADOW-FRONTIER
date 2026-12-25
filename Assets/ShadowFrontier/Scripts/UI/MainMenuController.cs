@@ -17,7 +17,7 @@ public class MainMenuController : MonoBehaviour
     public void PlayOnline()
     {
         GameSession.SelectOnline();
-        OnlineSessionManager manager = FindObjectOfType<OnlineSessionManager>();
+        OnlineSessionManager manager = FindFirstObjectByType<OnlineSessionManager>();
         if (manager == null) { SetStatus("Online services are not initialized."); return; }
         manager.StatusChanged += SetStatus;
         manager.HostOnline();
@@ -26,7 +26,7 @@ public class MainMenuController : MonoBehaviour
     public void JoinOnline()
     {
         GameSession.SelectOnline();
-        OnlineSessionManager manager = FindObjectOfType<OnlineSessionManager>();
+        OnlineSessionManager manager = FindFirstObjectByType<OnlineSessionManager>();
         if (manager == null) { SetStatus("Online services are not initialized."); return; }
         manager.StatusChanged += SetStatus;
         manager.JoinOnline(joinCodeInput != null ? joinCodeInput.text : "");
