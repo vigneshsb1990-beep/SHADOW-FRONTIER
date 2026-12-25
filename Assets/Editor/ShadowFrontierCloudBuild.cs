@@ -1,7 +1,9 @@
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public static class ShadowFrontierCloudBuild
 {
@@ -21,7 +23,7 @@ public static class ShadowFrontierCloudBuild
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
         PlayerSettings.productName = "SHADOW FRONTIER";
         PlayerSettings.applicationIdentifier = "com.shadowfrontier.game";
-        PlayerSettings.Android.minSdkVersion = Android最低SdkVersion();
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
 
         string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length != 6)
@@ -40,10 +42,5 @@ public static class ShadowFrontierCloudBuild
             throw new System.Exception("Android build failed: " + report.summary.result + ", errors: " + report.summary.totalErrors);
 
         Debug.Log("SHADOW FRONTIER APK created: " + options.locationPathName);
-    }
-
-    private static Android最低SdkVersion Android最低SdkVersion()
-    {
-        return Android最低SdkVersion.AndroidApiLevel23;
     }
 }
