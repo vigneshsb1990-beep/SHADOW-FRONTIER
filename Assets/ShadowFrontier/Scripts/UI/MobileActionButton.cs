@@ -8,12 +8,15 @@ public class MobileActionButton : MonoBehaviour,
     {
         Jump,
         Sprint,
-        Attack
+        Attack,
+        Fire,
+        Reload
     }
 
     [SerializeField] private PlayerMotor player;
     [SerializeField] private PlayerCombat combat;
     [SerializeField] private ActionType actionType;
+    [SerializeField] private ShadowFrontierWeapon weapon;
 
     public void Setup(
         PlayerMotor target,
@@ -23,6 +26,12 @@ public class MobileActionButton : MonoBehaviour,
         player = target;
         actionType = type;
         combat = combatTarget;
+    }
+
+    public void SetupWeapon(ShadowFrontierWeapon target, ActionType type)
+    {
+        weapon = target;
+        actionType = type;
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -39,8 +48,15 @@ public class MobileActionButton : MonoBehaviour,
         }
         else if (actionType == ActionType.Attack)
         {
-            if (combat != null)
-                combat.Attack();
+            if (combat != null) combat.Attack();
+        }
+        else if (actionType == ActionType.Fire)
+        {
+            if (weapon != null) weapon.Fire();
+        }
+        else if (actionType == ActionType.Reload)
+        {
+            if (weapon != null) weapon.Reload();
         }
     }
 
