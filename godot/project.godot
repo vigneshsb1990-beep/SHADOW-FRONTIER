@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="SHADOW FRONTIER"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/description="Original third-person cinematic action game for Android."
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.012, 0.02, 0.032, 1)
+
+[physics]
+3d/default_gravity=9.8
