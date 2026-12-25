@@ -15,6 +15,10 @@ public class PlayerMotor : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform cameraTransform;
 
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string speedParameter = "Speed";
+
     private CharacterController controller;
     private Vector2 joystickInput;
     private float verticalVelocity;
@@ -28,6 +32,9 @@ public class PlayerMotor : MonoBehaviour
 
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
 
     public void SetMovementEnabled(bool enabled)
@@ -40,6 +47,7 @@ public class PlayerMotor : MonoBehaviour
             sprinting = false;
             jumpRequested = false;
             verticalVelocity = 0f;
+            SetMovementAnimation(0f);
         }
     }
 
@@ -121,6 +129,13 @@ public class PlayerMotor : MonoBehaviour
         velocity.y = verticalVelocity;
 
         controller.Move(velocity * Time.deltaTime);
+        SetMovementAnimation(direction.magnitude * speed);
+    }
+
+    private void SetMovementAnimation(float speed)
+    {
+        if (animator != null && !string.IsNullOrEmpty(speedParameter))
+            animator.SetFloat(speedParameter, speed);
     }
 
     private void OnDisable()
@@ -128,5 +143,6 @@ public class PlayerMotor : MonoBehaviour
         joystickInput = Vector2.zero;
         sprinting = false;
         jumpRequested = false;
+        SetMovementAnimation(0f);
     }
 }

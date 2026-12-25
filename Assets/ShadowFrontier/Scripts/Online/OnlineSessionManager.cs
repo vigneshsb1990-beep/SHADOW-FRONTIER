@@ -33,7 +33,7 @@ public class OnlineSessionManager : MonoBehaviour
             await EnsureServices();
             Allocation allocation = await RelayService.Instance.CreateAllocationAsync(Mathf.Clamp(maxConnections - 1, 1, 3));
             LastJoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            UnityTransport transport = GetTransportOrThrow();
             transport.SetRelayServerData(
                 allocation.RelayServer.IpV4,
                 (ushort)allocation.RelayServer.Port,
@@ -59,7 +59,7 @@ public class OnlineSessionManager : MonoBehaviour
         {
             await EnsureServices();
             JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(joinCode.Trim());
-            var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+            UnityTransport transport = GetTransportOrThrow();
             transport.SetRelayServerData(
                 allocation.RelayServer.IpV4,
                 (ushort)allocation.RelayServer.Port,
@@ -74,6 +74,18 @@ public class OnlineSessionManager : MonoBehaviour
         }
         catch (Exception e) { Publish("JOIN FAILED: " + e.Message); }
         finally { busy = false; }
+    }
+
+    private static UnityTransport GetTransportOrThrow()
+    {
+        if (NetworkManager.Singleton == null)
+            throw new InvalidOperationException("NetworkManager is not initialized.");
+
+        var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
+        if (transport == null)
+            throw new InvalidOperationException("UnityTransport component is missing from NetworkManager.");
+
+        return transport;
     }
 
     private static async Task EnsureServices()
