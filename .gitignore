@@ -15,3 +15,11 @@
 *.pidb
 *.booproj
 *.svclog
+[Bb]uild[Oo]utput/
+.utmp/
+.gradle/
+*.apk
+*.aab
+*.unitypackage
+.DS_Store
+Thumbs.db
