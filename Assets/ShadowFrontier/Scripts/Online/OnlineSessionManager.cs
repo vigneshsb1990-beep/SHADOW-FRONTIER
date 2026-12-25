@@ -2,7 +2,6 @@ using System;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Networking.Transport.Relay;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Relay;
@@ -35,7 +34,14 @@ public class OnlineSessionManager : MonoBehaviour
             Allocation allocation = await RelayService.Instance.CreateAllocationAsync(Mathf.Clamp(maxConnections - 1, 1, 3));
             LastJoinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+            transport.SetRelayServerData(
+                allocation.RelayServer.IpV4,
+                (ushort)allocation.RelayServer.Port,
+                allocation.AllocationIdBytes,
+                allocation.Key,
+                allocation.ConnectionData,
+                allocation.ConnectionData,
+                true);
             if (!NetworkManager.Singleton.StartHost())
                 throw new Exception("Netcode could not start the host.");
             Publish("HOST READY. SHARE JOIN CODE: " + LastJoinCode);
@@ -54,7 +60,14 @@ public class OnlineSessionManager : MonoBehaviour
             await EnsureServices();
             JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(joinCode.Trim());
             var transport = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            transport.SetRelayServerData(AllocationUtils.ToRelayServerData(allocation, "dtls"));
+            transport.SetRelayServerData(
+                allocation.RelayServer.IpV4,
+                (ushort)allocation.RelayServer.Port,
+                allocation.AllocationIdBytes,
+                allocation.Key,
+                allocation.ConnectionData,
+                allocation.HostConnectionData,
+                true);
             if (!NetworkManager.Singleton.StartClient())
                 throw new Exception("Netcode could not start the client.");
             Publish("JOIN REQUEST SENT.");
