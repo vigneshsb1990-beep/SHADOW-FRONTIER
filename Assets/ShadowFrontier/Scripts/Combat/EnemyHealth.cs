@@ -15,8 +15,13 @@ public class EnemyHealth : MonoBehaviour
     [Header("Death")]
     [SerializeField] private float destroyDelay = 3f;
 
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int BaseColorFactorId = Shader.PropertyToID("baseColorFactor");
+    private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+
     private Renderer[] hitRenderers;
     private Material[][] hitMaterials;
+    private int[][] colorPropertyIds;
     private Color[][] originalColors;
     private Coroutine flashRoutine;
 
@@ -33,19 +38,39 @@ public class EnemyHealth : MonoBehaviour
 
         hitRenderers = GetComponentsInChildren<Renderer>();
         hitMaterials = new Material[hitRenderers.Length][];
+        colorPropertyIds = new int[hitRenderers.Length][];
         originalColors = new Color[hitRenderers.Length][];
 
         for (int i = 0; i < hitRenderers.Length; i++)
         {
             hitMaterials[i] = hitRenderers[i].materials;
+            colorPropertyIds[i] = new int[hitMaterials[i].Length];
             originalColors[i] = new Color[hitMaterials[i].Length];
 
             for (int j = 0; j < hitMaterials[i].Length; j++)
-                originalColors[i][j] = hitMaterials[i][j].color;
+            {
+                Material mat = hitMaterials[i][j];
+                int propId = GetColorPropertyId(mat);
+                colorPropertyIds[i][j] = propId;
+                originalColors[i][j] = propId != -1 ? mat.GetColor(propId) : Color.white;
+            }
         }
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
+    }
+
+    private static int GetColorPropertyId(Material mat)
+    {
+        if (mat == null)
+            return -1;
+        if (mat.HasProperty(BaseColorId))
+            return BaseColorId;
+        if (mat.HasProperty(BaseColorFactorId))
+            return BaseColorFactorId;
+        if (mat.HasProperty(LegacyColorId))
+            return LegacyColorId;
+        return -1;
     }
 
     public void TakeDamage(float damage)
@@ -82,7 +107,11 @@ public class EnemyHealth : MonoBehaviour
         for (int i = 0; i < hitMaterials.Length; i++)
         {
             for (int j = 0; j < hitMaterials[i].Length; j++)
-                hitMaterials[i][j].color = Color.white;
+            {
+                int propId = colorPropertyIds[i][j];
+                if (hitMaterials[i][j] != null && propId != -1)
+                    hitMaterials[i][j].SetColor(propId, Color.white);
+            }
         }
 
         yield return new WaitForSeconds(0.08f);
@@ -90,7 +119,11 @@ public class EnemyHealth : MonoBehaviour
         for (int i = 0; i < hitMaterials.Length; i++)
         {
             for (int j = 0; j < hitMaterials[i].Length; j++)
-                hitMaterials[i][j].color = originalColors[i][j];
+            {
+                int propId = colorPropertyIds[i][j];
+                if (hitMaterials[i][j] != null && propId != -1)
+                    hitMaterials[i][j].SetColor(propId, originalColors[i][j]);
+            }
         }
 
         flashRoutine = null;

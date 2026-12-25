@@ -7,6 +7,7 @@ using UnityEngine;
 public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
 {
     private const string Root = "Assets/ShadowFrontier/Scenes";
+    private const string TrainingEnemyPrefabPath = "Assets/ShadowFrontier/Prefabs/TrainingEnemy.prefab";
     private static readonly string[] SceneNames =
     {
         "MainMenu", "WorldSelect", "FantasyWorld",
@@ -14,11 +15,6 @@ public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
     };
 
     public int callbackOrder => -1000;
-
-    static ShadowFrontierSceneBootstrap()
-    {
-        EditorApplication.delayCall += EnsureScenesAreGenerated;
-    }
 
     public void OnPreprocessBuild(BuildReport report)
     {
@@ -30,6 +26,9 @@ public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
 
     private static bool ScenesNeedGeneration()
     {
+        if (!File.Exists(TrainingEnemyPrefabPath))
+            return true;
+
         foreach (string sceneName in SceneNames)
         {
             string path = Root + "/" + sceneName + ".unity";
@@ -37,15 +36,23 @@ public class ShadowFrontierSceneBootstrap : IPreprocessBuildWithReport
                 return true;
 
             string yaml = File.ReadAllText(path);
-            if (!yaml.Contains("m_Name: ") ||
-                !yaml.Contains("m_Name: Main Camera") &&
-                sceneName.EndsWith("World") ||
-                sceneName == "MainMenu" &&
-                (!yaml.Contains("m_Name: Canvas") ||
-                 !yaml.Contains("m_Name: Main Menu Controller")) ||
-                sceneName == "WorldSelect" &&
-                (!yaml.Contains("m_Name: Canvas") ||
-                 !yaml.Contains("m_Name: World Selection Controller")))
+            if (!yaml.Contains("m_Name: Main Camera") ||
+                !yaml.Contains("m_Name: Canvas") ||
+                !yaml.Contains("m_Name: EventSystem"))
+                return true;
+
+            if (sceneName == "MainMenu" &&
+                !yaml.Contains("m_Name: Main Menu Controller"))
+                return true;
+
+            if (sceneName == "WorldSelect" &&
+                !yaml.Contains("m_Name: World Selection Controller"))
+                return true;
+
+            if (sceneName.EndsWith("World") &&
+                (!yaml.Contains("m_Name: Directional Light") ||
+                 !yaml.Contains("m_Name: Player") ||
+                 !yaml.Contains("m_Name: Enemy Spawner")))
                 return true;
         }
 

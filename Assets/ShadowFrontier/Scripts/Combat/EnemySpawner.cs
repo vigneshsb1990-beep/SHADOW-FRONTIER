@@ -7,6 +7,7 @@ public class EnemySpawner : MonoBehaviour
     [Header("Enemy Setup")]
     [SerializeField] private EnemyHealth enemyPrefab;
     [SerializeField] private PlayerHealth player;
+    [SerializeField] private EnemyHealth[] initialEnemies;
 
     [Header("Spawn Points")]
     [SerializeField] private Transform[] spawnPoints;
@@ -31,10 +32,39 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    public void Configure(
+        EnemyHealth prefab,
+        PlayerHealth target,
+        Transform[] points,
+        EnemyHealth[] existingEnemies,
+        int maxAlive,
+        bool enableAutoSpawn,
+        float initialDelay,
+        float interval)
+    {
+        enemyPrefab = prefab;
+        player = target;
+        spawnPoints = points;
+        initialEnemies = existingEnemies;
+        maxAliveEnemies = Mathf.Max(1, maxAlive);
+        autoSpawn = enableAutoSpawn;
+        initialSpawnDelay = Mathf.Max(0f, initialDelay);
+        spawnInterval = Mathf.Max(0.1f, interval);
+    }
+
     private void Start()
     {
         if (player == null)
             player = FindFirstObjectByType<PlayerHealth>();
+
+        if (initialEnemies != null)
+        {
+            foreach (EnemyHealth existing in initialEnemies)
+            {
+                if (existing != null && !existing.IsDead && !activeEnemies.Contains(existing))
+                    activeEnemies.Add(existing);
+            }
+        }
 
         if (enemyPrefab == null)
         {

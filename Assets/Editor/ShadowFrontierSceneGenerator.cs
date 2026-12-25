@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Events;
@@ -11,6 +12,9 @@ using UnityEngine.SceneManagement;
 public class ShadowFrontierSceneGenerator
 {
     private const string Root = "Assets/ShadowFrontier/Scenes";
+    private const string MaterialsRoot = "Assets/ShadowFrontier/Materials";
+    private const string PrefabsRoot = "Assets/ShadowFrontier/Prefabs";
+    private const string TrainingEnemyPrefabPath = PrefabsRoot + "/TrainingEnemy.prefab";
 
     [MenuItem("Shadow Frontier/Generate All Game Scenes")]
     public static void GenerateAllScenes()
@@ -20,14 +24,18 @@ public class ShadowFrontierSceneGenerator
             return;
 
         Directory.CreateDirectory(Root);
+        EnsureFolder(MaterialsRoot);
+        EnsureFolder(PrefabsRoot);
+
+        EnemyHealth trainingEnemyPrefab = EnsureTrainingEnemyPrefab();
 
         CreateMainMenu();
         CreateWorldSelect();
 
-        CreateWorld("FantasyWorld", new Color(0.20f, 0.48f, 0.22f));
-        CreateWorld("MilitaryWorld", new Color(0.25f, 0.30f, 0.34f));
-        CreateWorld("SurvivalWorld", new Color(0.30f, 0.38f, 0.20f));
-        CreateWorld("CityWorld", new Color(0.35f, 0.38f, 0.45f));
+        CreateWorld("FantasyWorld", new Color(0.20f, 0.48f, 0.22f), trainingEnemyPrefab);
+        CreateWorld("MilitaryWorld", new Color(0.25f, 0.30f, 0.34f), trainingEnemyPrefab);
+        CreateWorld("SurvivalWorld", new Color(0.30f, 0.38f, 0.20f), trainingEnemyPrefab);
+        CreateWorld("CityWorld", new Color(0.35f, 0.38f, 0.45f), trainingEnemyPrefab);
 
         string[] names =
         {
@@ -60,14 +68,16 @@ public class ShadowFrontierSceneGenerator
     {
         NewScene();
 
+        CreateMenuCamera(new Color(0.05f, 0.08f, 0.14f));
+
         var controller = new GameObject("Main Menu Controller")
             .AddComponent<MainMenuController>();
         new GameObject("Online Network Bootstrap").AddComponent<OnlineNetworkBootstrap>();
 
         Canvas canvas = CreateCanvas();
 
-        CreateButton(canvas.transform, "SHADOW FRONTIER",
-            new Vector2(0, 180), null);
+        CreateText(canvas.transform, "SHADOW FRONTIER",
+            new Vector2(0, 180), 42);
 
         CreateButton(canvas.transform, "OFFLINE PLAY",
             new Vector2(0, 65), controller.PlayOffline);
@@ -137,9 +147,24 @@ public class ShadowFrontierSceneGenerator
         return text;
     }
 
+    private static void CreateMenuCamera(Color backgroundColor)
+    {
+        GameObject cameraObject = new GameObject("Main Camera");
+        cameraObject.tag = "MainCamera";
+
+        Camera camera = cameraObject.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = backgroundColor;
+        camera.allowHDR = false;
+        camera.allowMSAA = false;
+        camera.useOcclusionCulling = false;
+    }
+
     private static void CreateWorldSelect()
     {
         NewScene();
+
+        CreateMenuCamera(new Color(0.06f, 0.09f, 0.16f));
 
         var worlds = new GameObject("World Selection Controller")
             .AddComponent<WorldSelection>();
@@ -149,8 +174,8 @@ public class ShadowFrontierSceneGenerator
 
         Canvas canvas = CreateCanvas();
 
-        CreateButton(canvas.transform, "SELECT YOUR WORLD",
-            new Vector2(0, 200), null);
+        CreateText(canvas.transform, "SELECT YOUR WORLD",
+            new Vector2(0, 200), 38);
 
         CreateButton(canvas.transform, "FANTASY WORLD",
             new Vector2(-190, 90), worlds.LoadFantasy);
@@ -170,33 +195,156 @@ public class ShadowFrontierSceneGenerator
         SaveScene("WorldSelect");
     }
 
-    private static void CreateWorld(string sceneName, Color groundColor)
+    private static Material GetOrCreateMaterial(string assetName, Color color)
+    {
+        EnsureFolder(MaterialsRoot);
+        string path = MaterialsRoot + "/" + assetName + ".mat";
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null)
+        {
+            Debug.LogWarning(
+                "SHADOW FRONTIER: 'Universal Render Pipeline/Lit' shader not found for " +
+                assetName + ". Falling back to 'Standard'. Assign a URP Asset in Project Settings.");
+            shader = Shader.Find("Standard");
+        }
+
+        if (shader == null)
+        {
+            Debug.LogError(
+                "SHADOW FRONTIER: Neither 'Universal Render Pipeline/Lit' nor 'Standard' shader " +
+                "was found. Skipping material creation/update for " + assetName + ".");
+            return material;
+        }
+
+        if (material == null)
+        {
+            material = new Material(shader);
+            AssetDatabase.CreateAsset(material, path);
+        }
+        else if (material.shader != shader)
+        {
+            material.shader = shader;
+        }
+
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_Color"))
+            material.SetColor("_Color", color);
+
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static EnemyHealth EnsureTrainingEnemyPrefab()
+    {
+        Material enemyMaterial = GetOrCreateMaterial(
+            "TrainingEnemy",
+            new Color(0.75f, 0.18f, 0.18f));
+
+        GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        try
+        {
+            enemy.name = "TrainingEnemy";
+            if (enemyMaterial != null)
+                enemy.GetComponent<Renderer>().sharedMaterial = enemyMaterial;
+
+            UnityEngine.Object.DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
+            CharacterController controller = enemy.AddComponent<CharacterController>();
+            controller.height = 2f;
+            controller.radius = 0.5f;
+            controller.center = Vector3.zero;
+
+            EnemyHealth enemyHealth = enemy.AddComponent<EnemyHealth>();
+            enemy.AddComponent<EnemyAI>();
+            CreateEnemyHealthBar(enemy.transform, enemyHealth);
+
+            GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(
+                enemy,
+                TrainingEnemyPrefabPath,
+                out bool saveSuccess);
+
+            if (!saveSuccess || savedPrefab == null)
+            {
+                throw new InvalidOperationException(
+                    "SHADOW FRONTIER: Failed to save TrainingEnemy prefab at " +
+                    TrainingEnemyPrefabPath + ".");
+            }
+
+            EnemyHealth savedHealth = savedPrefab.GetComponent<EnemyHealth>();
+            EnemyAI savedAI = savedPrefab.GetComponent<EnemyAI>();
+            if (savedHealth == null || savedAI == null)
+            {
+                throw new InvalidOperationException(
+                    "SHADOW FRONTIER: Saved TrainingEnemy prefab is missing required " +
+                    "EnemyHealth or EnemyAI component at " + TrainingEnemyPrefabPath + ".");
+            }
+
+            return savedHealth;
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(enemy);
+        }
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path))
+            return;
+
+        string parent = Path.GetDirectoryName(path).Replace("\\", "/");
+        string name = Path.GetFileName(path);
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, name);
+    }
+
+    private static void CreateWorld(
+        string sceneName,
+        Color groundColor,
+        EnemyHealth trainingEnemyPrefab)
     {
         NewScene();
 
         RenderSettings.ambientLight =
             new Color(0.55f, 0.55f, 0.55f);
 
+        Material groundMaterial = GetOrCreateMaterial(sceneName + "_Ground", groundColor);
+        Material obstacleMaterial = GetOrCreateMaterial(
+            sceneName + "_Obstacle",
+            Color.Lerp(groundColor, Color.gray, 0.5f));
+        Material playerMaterial = GetOrCreateMaterial(
+            "Player_Default",
+            new Color(0.20f, 0.45f, 0.85f));
+
         GameObject ground =
             GameObject.CreatePrimitive(PrimitiveType.Plane);
 
         ground.name = sceneName + " Ground";
         ground.transform.localScale = new Vector3(8, 1, 8);
-        ground.GetComponent<Renderer>().material.color = groundColor;
+        if (groundMaterial != null)
+            ground.GetComponent<Renderer>().sharedMaterial = groundMaterial;
+        ground.isStatic = true;
 
         GameObject player =
             GameObject.CreatePrimitive(PrimitiveType.Capsule);
 
         player.name = "Player";
         player.transform.position = new Vector3(0, 1, 0);
+        if (playerMaterial != null)
+            player.GetComponent<Renderer>().sharedMaterial = playerMaterial;
 
         UnityEngine.Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
-        player.AddComponent<CharacterController>();
+        CharacterController playerController = player.AddComponent<CharacterController>();
+        playerController.height = 2f;
+        playerController.radius = 0.5f;
+        playerController.center = Vector3.zero;
         player.AddComponent<PlayerMotor>();
         player.AddComponent<PlayerHealth>();
         PlayerCombat combat = player.AddComponent<PlayerCombat>();
 
-        // Basic environment objects
+        // Basic static environment objects (shifted clear of enemy spawn positions)
         for (int i = 0; i < 16; i++)
         {
             GameObject obj =
@@ -211,18 +359,19 @@ public class ShadowFrontierSceneGenerator
             obj.transform.position = new Vector3(
                 (i % 4 - 2) * 4f,
                 1f,
-                (i / 4) * 5f + 5f);
+                (i / 4) * 5f + 8f);
 
             obj.transform.localScale =
                 sceneName == "CityWorld"
                 ? new Vector3(2f, 5f, 2f)
                 : new Vector3(2f, 2f, 2f);
 
-            obj.GetComponent<Renderer>().material.color =
-                Color.Lerp(groundColor, Color.gray, 0.5f);
+            if (obstacleMaterial != null)
+                obj.GetComponent<Renderer>().sharedMaterial = obstacleMaterial;
+            obj.isStatic = true;
         }
 
-        CreateTrainingEnemies(sceneName, groundColor, player);
+        CreateTrainingEnemies(sceneName, player, trainingEnemyPrefab);
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -230,6 +379,8 @@ public class ShadowFrontierSceneGenerator
 
         Camera camera = cameraObject.AddComponent<Camera>();
         camera.fieldOfView = 60f;
+        camera.allowHDR = false;
+        camera.useOcclusionCulling = false;
 
         var follow =
             cameraObject.AddComponent<ThirdPersonCamera>();
@@ -242,6 +393,7 @@ public class ShadowFrontierSceneGenerator
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.2f;
+        light.shadows = LightShadows.Hard;
 
         lightObject.transform.rotation =
             Quaternion.Euler(50, -30, 0);
@@ -254,35 +406,69 @@ public class ShadowFrontierSceneGenerator
 
     private static void CreateTrainingEnemies(
         string sceneName,
-        Color worldColor,
-        GameObject player)
+        GameObject player,
+        EnemyHealth trainingEnemyPrefab)
     {
+        if (trainingEnemyPrefab == null)
+        {
+            throw new InvalidOperationException(
+                "SHADOW FRONTIER: Cannot create training enemies in " + sceneName +
+                " because trainingEnemyPrefab is null.");
+        }
+
         Vector3[] positions =
         {
-            new Vector3(0f, 1f, 2.2f),
-            new Vector3(-3f, 1f, 5f),
-            new Vector3(3f, 1f, 5f)
+            new Vector3(0f, 1f, 3.2f),
+            new Vector3(-3.5f, 1f, 5.5f),
+            new Vector3(3.5f, 1f, 5.5f)
         };
+
+        PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+        GameObject spawnerObject = new GameObject("Enemy Spawner");
+        Transform[] spawnPoints = new Transform[positions.Length];
+        EnemyHealth[] initialEnemies = new EnemyHealth[positions.Length];
 
         for (int i = 0; i < positions.Length; i++)
         {
-            GameObject enemy =
-                GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            GameObject spawnPoint = new GameObject("Enemy Spawn " + (i + 1));
+            spawnPoint.transform.SetParent(spawnerObject.transform, false);
+            spawnPoint.transform.position = positions[i];
+            spawnPoints[i] = spawnPoint.transform;
 
-            enemy.name = sceneName + " Training Enemy " + (i + 1);
-            enemy.transform.position = positions[i];
+            GameObject enemyObject = PrefabUtility.InstantiatePrefab(
+                trainingEnemyPrefab.gameObject) as GameObject;
 
-            enemy.GetComponent<Renderer>().material.color =
-                Color.Lerp(worldColor, Color.red, 0.65f);
+            if (enemyObject == null)
+            {
+                throw new InvalidOperationException(
+                    "SHADOW FRONTIER: Could not instantiate TrainingEnemy prefab in " +
+                    sceneName + ".");
+            }
 
-            UnityEngine.Object.DestroyImmediate(enemy.GetComponent<CapsuleCollider>());
-            enemy.AddComponent<CharacterController>();
-            EnemyHealth enemyHealth = enemy.AddComponent<EnemyHealth>();
+            enemyObject.name = sceneName + " Training Enemy " + (i + 1);
+            enemyObject.transform.position = positions[i];
 
-            EnemyAI ai = enemy.AddComponent<EnemyAI>();
-            ai.Setup(player.GetComponent<PlayerHealth>());
-            CreateEnemyHealthBar(enemy.transform, enemyHealth);
+            EnemyHealth enemyHealth = enemyObject.GetComponent<EnemyHealth>();
+            EnemyAI ai = enemyObject.GetComponent<EnemyAI>();
+            if (ai != null)
+            {
+                ai.Setup(playerHealth);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(ai);
+            }
+
+            initialEnemies[i] = enemyHealth;
         }
+
+        EnemySpawner spawner = spawnerObject.AddComponent<EnemySpawner>();
+        spawner.Configure(
+            trainingEnemyPrefab,
+            playerHealth,
+            spawnPoints,
+            initialEnemies,
+            positions.Length,
+            true,
+            5f,
+            5f);
     }
 
 
@@ -648,6 +834,7 @@ public class ShadowFrontierSceneGenerator
             CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
         scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
 
         new GameObject(
             "EventSystem",

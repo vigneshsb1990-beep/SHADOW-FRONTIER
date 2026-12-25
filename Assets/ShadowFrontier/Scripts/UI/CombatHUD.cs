@@ -3,10 +3,10 @@ using UnityEngine.UI;
 
 public class CombatHUD : MonoBehaviour
 {
-    private PlayerHealth playerHealth;
-    private Image healthFill;
-    private GameObject defeatPanel;
-    private Image damageFlash;
+    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private Image healthFill;
+    [SerializeField] private GameObject defeatPanel;
+    [SerializeField] private Image damageFlash;
 
     private float previousHealth;
     private float flashAlpha;
