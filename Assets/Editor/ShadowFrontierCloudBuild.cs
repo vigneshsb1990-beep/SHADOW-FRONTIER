@@ -23,7 +23,6 @@ public static class ShadowFrontierCloudBuild
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
         PlayerSettings.productName = "SHADOW FRONTIER";
         PlayerSettings.applicationIdentifier = "com.shadowfrontier.game";
-        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
 
         string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length != 6)
