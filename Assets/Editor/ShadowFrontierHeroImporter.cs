@@ -66,16 +66,6 @@ public static class ShadowFrontierHeroImporter
                 EnsureFolder("Assets/Resources");
                 PrefabUtility.SaveAsPrefabAsset(instance, "Assets/Resources/OnlinePlayer.prefab");
             }
-
-            if (heroName == "Shadow_Warrior")
-            {
-                if (instance.GetComponent<NetworkObject>() == null)
-                    instance.AddComponent<NetworkObject>();
-                if (instance.GetComponent<OnlinePlayerAvatar>() == null)
-                    instance.AddComponent<OnlinePlayerAvatar>();
-                EnsureFolder("Assets/Resources");
-                PrefabUtility.SaveAsPrefabAsset(instance, "Assets/Resources/OnlinePlayer.prefab");
-            }
             Object.DestroyImmediate(instance);
             imported++;
         }
