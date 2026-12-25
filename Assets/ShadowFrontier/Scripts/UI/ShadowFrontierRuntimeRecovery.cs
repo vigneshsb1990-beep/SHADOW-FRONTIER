@@ -44,7 +44,7 @@ public static class ShadowFrontierRuntimeRecovery
         }
 
         if (scene.name.EndsWith("World"))
-            EnsureWorldVisible();
+            EnsureWorldVisible(scene);
     }
 
     private static void CreateMenu(string title, string buttonText, string nextScene)
@@ -124,7 +124,7 @@ public static class ShadowFrontierRuntimeRecovery
             new GameObject("Runtime EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
     }
 
-    private static void EnsureWorldVisible()
+    private static void EnsureWorldVisible(Scene scene)
     {
         if (Camera.main == null && Object.FindFirstObjectByType<Camera>() == null)
         {
@@ -147,7 +147,12 @@ public static class ShadowFrontierRuntimeRecovery
             lightObject.transform.rotation = Quaternion.Euler(50, -30, 0);
         }
 
-        if (GameObject.Find("Recovery Ground") == null)
+        bool hasGround =
+            GameObject.Find(scene.name + " Ground") != null ||
+            GameObject.Find("Ground") != null ||
+            GameObject.Find("Recovery Ground") != null;
+
+        if (!hasGround)
         {
             GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Recovery Ground";
@@ -155,7 +160,12 @@ public static class ShadowFrontierRuntimeRecovery
             ground.GetComponent<Renderer>().material.color = new Color(0.22f, 0.36f, 0.24f);
         }
 
-        if (GameObject.Find("Recovery Player") == null)
+        bool hasPlayer =
+            Object.FindFirstObjectByType<PlayerMotor>() != null ||
+            GameObject.Find("Player") != null ||
+            GameObject.Find("Recovery Player") != null;
+
+        if (!hasPlayer)
         {
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Recovery Player";
