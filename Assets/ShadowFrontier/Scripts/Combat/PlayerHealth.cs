@@ -8,6 +8,11 @@ public class PlayerHealth : MonoBehaviour
     [Header("Damage Protection")]
     [SerializeField] private float damageCooldown = 0.75f;
 
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string hitTrigger = "Hit";
+    [SerializeField] private string deathTrigger = "Die";
+
     private float currentHealth;
     private bool isDead;
     private float nextDamageTime;
@@ -19,6 +24,9 @@ public class PlayerHealth : MonoBehaviour
     private void Awake()
     {
         currentHealth = maxHealth;
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
 
     public void TakeDamage(float damage)
@@ -36,7 +44,13 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Player health: " + currentHealth);
 
         if (currentHealth <= 0f)
+        {
             Die();
+            return;
+        }
+
+        if (animator != null && !string.IsNullOrEmpty(hitTrigger))
+            animator.SetTrigger(hitTrigger);
     }
 
     private void Die()
@@ -45,6 +59,9 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         isDead = true;
+
+        if (animator != null && !string.IsNullOrEmpty(deathTrigger))
+            animator.SetTrigger(deathTrigger);
 
         PlayerMotor motor = GetComponent<PlayerMotor>();
 

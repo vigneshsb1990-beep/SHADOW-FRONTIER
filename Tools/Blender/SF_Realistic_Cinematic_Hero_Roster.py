@@ -59,7 +59,7 @@ def build(cfg):
  for act in [a for a in bpy.data.actions if a.name.startswith(name+"_")]:
   track=rig.animation_data.nla_tracks.new();track.name=act.name
   track.strips.new(act.name,int(act.frame_range[0]),act)
- rig.animation_data.action=Nonebpy.context.scene.frame_end=24;bpy.context.scene.frame_set(1);bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
+ rig.animation_data.action=None;bpy.context.scene.frame_end=24;bpy.context.scene.frame_set(1);bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
  bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,name+".blend"));bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+".glb"),export_format="GLB",use_selection=True,export_animations=True,export_skins=True,export_materials="EXPORT");print("EXPORTED",name)
 for hero in HEROES:build(hero)
 print("ROSTER COMPLETE",OUT,"Review auto weights and animation deformation in Blender.")

@@ -40,11 +40,7 @@ public static class ShadowFrontierHeroImporter
             string heroName = Path.GetFileNameWithoutExtension(path);
             string controllerPath = Controllers + "/" + heroName + ".controller";
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
-            AddClipState(controller, clips, "Idle", "idle");
-            AddClipState(controller, clips, "Run", "run");
-            AddClipState(controller, clips, "Attack", "attack");
-            AddClipState(controller, clips, "Hit", "hit");
-            AddClipState(controller, clips, "Death", "death");
+            ConfigureHeroController(controller, clips);
 
             GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
             if (instance == null) continue;
@@ -77,7 +73,68 @@ public static class ShadowFrontierHeroImporter
                   ". Review every rig and animation in Unity before gameplay use.");
     }
 
-    private static void AddClipState(AnimatorController controller, AnimationClip[] clips,
+    private static void ConfigureHeroController(AnimatorController controller, AnimationClip[] clips)
+    {
+        controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        controller.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("Die", AnimatorControllerParameterType.Trigger);
+
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        AnimatorState idle = AddClipState(controller, clips, "Idle", "idle");
+        AnimatorState run = AddClipState(controller, clips, "Run", "run");
+        AnimatorState attack = AddClipState(controller, clips, "Attack", "attack");
+        AnimatorState hit = AddClipState(controller, clips, "Hit", "hit");
+        AnimatorState death = AddClipState(controller, clips, "Death", "death");
+
+        if (idle != null && run != null)
+        {
+            AnimatorStateTransition idleToRun = idle.AddTransition(run);
+            idleToRun.hasExitTime = false;
+            idleToRun.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+
+            AnimatorStateTransition runToIdle = run.AddTransition(idle);
+            runToIdle.hasExitTime = false;
+            runToIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+        }
+
+        if (attack != null)
+        {
+            AnimatorStateTransition anyToAttack = machine.AddAnyStateTransition(attack);
+            anyToAttack.hasExitTime = false;
+            anyToAttack.AddCondition(AnimatorConditionMode.If, 0f, "Attack");
+
+            if (idle != null)
+            {
+                AnimatorStateTransition attackToIdle = attack.AddTransition(idle);
+                attackToIdle.hasExitTime = true;
+                attackToIdle.exitTime = 1f;
+            }
+        }
+
+        if (hit != null)
+        {
+            AnimatorStateTransition anyToHit = machine.AddAnyStateTransition(hit);
+            anyToHit.hasExitTime = false;
+            anyToHit.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
+
+            if (idle != null)
+            {
+                AnimatorStateTransition hitToIdle = hit.AddTransition(idle);
+                hitToIdle.hasExitTime = true;
+                hitToIdle.exitTime = 1f;
+            }
+        }
+
+        if (death != null)
+        {
+            AnimatorStateTransition anyToDeath = machine.AddAnyStateTransition(death);
+            anyToDeath.hasExitTime = false;
+            anyToDeath.AddCondition(AnimatorConditionMode.If, 0f, "Die");
+        }
+    }
+
+    private static AnimatorState AddClipState(AnimatorController controller, AnimationClip[] clips,
         string stateName, string match)
     {
         AnimationClip clip = null;
@@ -89,12 +146,13 @@ public static class ShadowFrontierHeroImporter
         if (clip == null)
         {
             Debug.LogWarning("No " + stateName + " clip found for " + controller.name);
-            return;
+            return null;
         }
 
         AnimatorState state = controller.layers[0].stateMachine.AddState(stateName);
         state.motion = clip;
         if (stateName == "Idle") controller.layers[0].stateMachine.defaultState = state;
+        return state;
     }
 
     private static void EnsureFolder(string path)

@@ -25,7 +25,8 @@ jobs:
           targetPlatform: Android
           unityVersion: 6000.0.60f1
           buildMethod: ShadowFrontierCloudBuild.BuildAndroid
-          buildsPath: BuildOutput
+          buildsPath: Build
+          customParameters: -buildPath Build/SHADOW_FRONTIER.apk
           allowDirtyBuild: true
 
       - name: Upload APK

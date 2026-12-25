@@ -25,6 +25,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private string attackTrigger = "Attack";
 
     private CharacterController controller;
+    private EnemyHealth enemyHealth;
     private float verticalVelocity;
     private float nextAttackTime;
     private bool attackPending;
@@ -38,6 +39,7 @@ public class EnemyAI : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        enemyHealth = GetComponent<EnemyHealth>();
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -45,6 +47,17 @@ public class EnemyAI : MonoBehaviour
 
     private void Update()
     {
+        if (enemyHealth != null && enemyHealth.IsDead)
+        {
+            if (attackRoutine != null)
+            {
+                StopCoroutine(attackRoutine);
+                attackRoutine = null;
+                attackPending = false;
+            }
+            return;
+        }
+
         if (player == null || player.IsDead)
         {
             SetMovementAnimation(0f);
@@ -123,7 +136,8 @@ public class EnemyAI : MonoBehaviour
     {
         yield return new WaitForSeconds(Mathf.Max(0f, attackHitDelay));
 
-        if (player != null && !player.IsDead)
+        if ((enemyHealth == null || !enemyHealth.IsDead) &&
+            player != null && !player.IsDead)
         {
             Vector3 toPlayer = player.transform.position - transform.position;
             toPlayer.y = 0f;
